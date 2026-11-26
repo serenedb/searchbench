@@ -19,7 +19,7 @@
         "luceneUseCompoundFile": "false",
         "luceneMaxBufferSizeMB": "512",
         "enableQueryCache": "false",
-        "luceneAnalyzerClass": "org.apache.lucene.analysis.core.SimpleAnalyzer"
+        "luceneAnalyzerClass": "org.apache.pinot.segment.local.segment.index.text.AlphanumericAnalyzer"
       }
     },
     {
