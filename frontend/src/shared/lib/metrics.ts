@@ -12,12 +12,20 @@ export const SMOOTH = 0.01;
 
 export const RESOLUTION = 0.001;
 
-/** Per-try wall-clock cap (lib/benchmark.sh default). */
-export const TIMEOUT_CAP = 60;
+/** lib/benchmark.sh's per-try wall-clock cap: what a results file that
+    predates `query_timeout` / `cold_timeout` ran under. */
+export const DEFAULT_TIMEOUT_CAP = 60;
 
-/** A run that hit the cap is a kill, not a measurement. */
-export function isTimeout(v: unknown): boolean {
-  return typeof v === 'number' && v >= TIMEOUT_CAP;
+/** The cap a run mode's number ran under; `cold` is the first try, which has
+    its own. 0 means the run was uncapped. */
+export function capOf(row: BenchRow, metric: Metric): number {
+  const hot = row.query_timeout ?? DEFAULT_TIMEOUT_CAP;
+  return metric === 'cold' ? (row.cold_timeout ?? hot) : hot;
+}
+
+/** A run that hit its cap is a kill, not a measurement. */
+export function isTimeout(v: unknown, cap: number): boolean {
+  return typeof v === 'number' && cap > 0 && v >= cap;
 }
 
 /**
@@ -57,7 +65,7 @@ export function ratioOf(t: number | null, best: number | null): number | null {
  * Geomean of the smoothed per-query ratios, per engine, over `ids` — one pass
  * with the fastest-per-query memoized.
  *
- * Timeouts are dropped rather than counted as 60 s: at the cap the engine was
+ * Timeouts are dropped rather than counted as the cap: at the cap the engine was
  * killed, so the number says "unsupported", and averaging it in would rank an
  * engine that answered nothing above one that answered slowly.
  *
@@ -83,7 +91,7 @@ export function geomeanMap(
     let k = 0;
     for (const id of ids) {
       const v = metricValue(r, id, metric);
-      if (isTimeout(v) || typeof v !== 'number') continue;
+      if (isTimeout(v, capOf(r, metric)) || typeof v !== 'number') continue;
       const best = fastest[id];
       if (best == null) continue;
       const ratio = (SMOOTH + v) / (SMOOTH + best);
@@ -129,7 +137,7 @@ export function coverageMap(
       const v = metricValue(r, id, metric);
       if (typeof v !== 'number') continue;
       supported++;
-      if (!isTimeout(v)) completed++;
+      if (!isTimeout(v, capOf(r, metric))) completed++;
     }
     out.set(r.system, { supported, completed });
   }
