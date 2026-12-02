@@ -49,23 +49,32 @@ queries_json() {
     } | jq -Rsc 'split("\n") | map(select(length > 0))'
 }
 
-# {load_time, data_size} from the authoritative load record, or {} if none.
+# The build's cost from the authoritative load record, or {} if none.
 # The copies inside a results file are a cache stamped at run time; the record in
 # results/load/ is the source of truth, so a corrected record reaches the UI
 # without re-running the benchmark. Precedence matches lib/benchmark.sh: a
-# build-specific record first, then the engine's default build -- which is how a
-# query-only variant (esql over the index dsl built) picks up the right number.
+# build-specific record first, then the engine's default build of the same
+# storage -- which is how a query-only variant (esql over the index dsl built)
+# picks up the right number, and why an s3 column never shows a local build's.
 load_overlay() {
-    local ed="$1" rf="$2" ds base stem slug cand
+    local ed="$1" rf="$2" ds base stem slug sfx="" cand
     ds=$(jq -r '.dataset // empty' "$rf" 2>/dev/null || true)
     if [[ -z "$ds" ]]; then printf '{}'; return 0; fi
-    base="$(basename "$rf" .json)"
-    stem="${base%"$ds"}"; stem="${stem%_}"        # <engine>[_<version-slug>]
-    slug="${stem##*_}"
-    [[ "$slug" == "$stem" ]] && slug=""           # no version segment present
-    for cand in "$ed/results/load/${ds}${slug:+.$slug}.json" "$ed/results/load/${ds}.json"; do
+    [[ "$(jq -r '.storage // "local"' "$rf")" == s3 ]] && sfx=".s3"
+    if jq -e 'has("build")' "$rf" >/dev/null; then
+        slug=$(jq -r '.build' "$rf" | tr -d '\n' | tr -c 'A-Za-z0-9._-' '_')
+    else
+        # Written before the driver recorded `build`: the version slug of the name.
+        base="$(basename "$rf" .json)"
+        stem="${base%"$ds"}"; stem="${stem%_}"    # <engine>[_<version-slug>]
+        slug="${stem##*_}"
+        [[ "$slug" == "$stem" ]] && slug=""       # no version segment present
+    fi
+    for cand in "$ed/results/load/${ds}${slug:+.$slug}${sfx}.json" "$ed/results/load/${ds}${sfx}.json"; do
         if [[ -f "$cand" ]]; then
-            jq -c '{load_time, data_size}' "$cand" 2>/dev/null && return 0
+            jq -c '{load_time, data_size} + with_entries(select(.key |
+                IN("settle_time", "size_rule", "object_size", "object_count", "s3_load", "s3_settle")))' \
+                "$cand" 2>/dev/null && return 0
         fi
     done
     printf '{}'

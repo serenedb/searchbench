@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The directories holding serened's state: its server directory.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
+echo "$SERENED_DATA_DIR"

@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
-# SereneDB adapter setup (docker). Wipes container + datadir so ./load rebuilds
-# from scratch (a leftover index would give a bogus instant load_time).
+# SereneDB adapter setup (docker, or the binary SERENED_BIN names). Wipes the
+# server and its datadir so ./load rebuilds from scratch (a leftover index would
+# give a bogus instant load_time).
 set -euo pipefail
 cd "$(dirname "$0")"
+source ./_env.sh
 
-: "${SERENED_IMAGE:=serenedb/serenedb:26.09.0}"
-: "${SERENED_CONTAINER:=searchbench-serenedb}"
-: "${SERENED_DATA_DIR:=${PWD}/serened_data}"
-
-command -v docker >/dev/null || { echo "docker not on PATH" >&2; exit 1; }
 command -v psql   >/dev/null || { echo "psql not on PATH"   >&2; exit 1; }
 command -v jq     >/dev/null || { echo "jq not on PATH"     >&2; exit 1; }
+
+if [[ -n "$SERENED_BIN" ]]; then
+    [[ -x "$SERENED_BIN" ]] || { echo "SERENED_BIN is not executable: $SERENED_BIN" >&2; exit 1; }
+    echo "SereneDB backend: binary ($SERENED_BIN)"
+    ./stop
+    rm -rf "${SERENED_DATA_DIR:?}" "$SERENED_LOG_FILE"
+    exit 0
+fi
+
+command -v docker >/dev/null || { echo "docker not on PATH" >&2; exit 1; }
 docker info >/dev/null 2>&1  || { echo "docker daemon not reachable" >&2; exit 1; }
 
 echo "SereneDB backend: docker ($SERENED_IMAGE)"

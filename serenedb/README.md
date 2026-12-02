@@ -1,7 +1,13 @@
 # SearchBench / SereneDB engine
 
-Runs the official SereneDB Docker image (`serenedb/serenedb:26.09.0`).
-Prereqs: `docker`, `psql`, `jq`.
+Runs the official SereneDB Docker image (`serenedb/serenedb:26.09.0`), or the
+serened binary `SERENED_BIN` names. Prereqs: `psql`, `jq`, and `docker` unless
+`SERENED_BIN` is set.
+
+`create.sql` uses the table DDL of SereneDB after 5de5ec020 (no
+`storage = 'search'`, `VACUUM (FLUSH_TABLE)`), and s3 storage needs tablespaces
+on object stores (45b6d2f19): until a release has both, point `SERENED_IMAGE` or
+`SERENED_BIN` at a build of main.
 
 `SEARCHBENCH_DATA_DIR` is the root data dir; the driver roots each scale
 under `.../<dataset>/` and the download step materializes the parquet there
@@ -21,6 +27,17 @@ build; omit it to re-run queries only against an already-loaded engine.
 
 The container runs with `--network host` (native latency); the corpus is
 identity-mounted read-only so `create.sql`'s `read_parquet` resolves inside it.
+
+After the load, `./settle` turns background compaction off and waits until no
+compaction, cleanup or upload is running or queued: the queries run against a
+fixed set of segments, and the sizes are taken at rest.
+
+With `SEARCHBENCH_STORAGE=s3` (see the top-level README) the table goes to a
+tablespace on the driver's bucket prefix (`s3.sql`, the keys in a persistent
+secret), on a server of its own: port 5498, `serened_data_s3/`. The server's
+copies of object-store blocks, which a restart keeps
+(`temp/external_file_cache/`), are capped at `SEARCHBENCH_S3_CACHE_GIB` and
+deleted before every cold try.
 
 ## Version history
 
@@ -59,9 +76,10 @@ flag this one query; it is expected.
 | Var | Default | Meaning |
 |---|---|---|
 | `SERENED_IMAGE` | `serenedb/serenedb:26.09.0` | image |
-| `SERENED_CONTAINER` | `searchbench-serenedb` | container |
-| `SERENED_DATA_DIR` | `$PWD/serened_data` | host bind-mount data dir (→ `/var/lib/serenedb`); wiped by `./install` |
-| `PGPORT` | `5499` | pg-wire host port |
+| `SERENED_BIN` | — | run this serened binary instead of the image; its log and pid go next to the data dir |
+| `SERENED_CONTAINER` | `searchbench-serenedb` (s3: `searchbench-serenedb-s3`) | container |
+| `SERENED_DATA_DIR` | `serenedb/serened_data` (s3: `serened_data_s3`) | data dir (docker: bind-mounted at `/var/lib/serenedb`); wiped by `./install` |
+| `PGPORT` | `5499` (s3: `5498`) | pg-wire host port |
 
 Schema + indexed expression in [`create.sql`](create.sql);
 workload in [`queries.sql`](queries.sql).

@@ -9,10 +9,7 @@
 # instead of aborting the run.
 set -uo pipefail
 
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
 q=$(cat)
 q=${q%;}   # drop trailing ';' so "EXPLAIN <q>;" stays well-formed
