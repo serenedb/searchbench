@@ -28,9 +28,11 @@ build; omit it to re-run queries only against an already-loaded engine.
 The container runs with `--network host` (native latency); the corpus is
 identity-mounted read-only so `create.sql`'s `read_parquet` resolves inside it.
 
-After the load, `./settle` turns background compaction off and waits until no
-compaction, cleanup or upload is running or queued: the queries run against a
-fixed set of segments, and the sizes are taken at rest.
+After the load, `./settle` lets background compaction finish (none running or
+queued and the segment count unchanged for 30 s), then turns it off and waits
+until cleanup and uploads have drained: the queries run against the segments
+compaction converged to, whatever the speed of the load and the storage, and
+the sizes are taken at rest.
 
 With `SEARCHBENCH_STORAGE=s3` (see the top-level README) the table goes to a
 tablespace on the driver's bucket prefix (`s3.sql`, the keys in a persistent

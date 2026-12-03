@@ -1,16 +1,31 @@
 #!/usr/bin/env bash
-# Once the load is in: stop compaction and wait until the server is idle -- no
-# merge, cleanup or upload running or queued, no rows buffered -- so the queries
-# run against a fixed set of segments and the sizes are taken at rest.
+# Once the load is in: let background compaction finish -- none running or
+# queued and the segment count unchanged for SERENEDB_COMPACTION_QUIET_SECS --
+# then turn it off and wait until cleanup and uploads have drained. The queries
+# run against the segments compaction converged to, the same layout however
+# fast the load and the storage were, and the sizes are taken at rest.
 set -euo pipefail
 cd "$(dirname "$0")"
 source ./_env.sh
+: "${SERENEDB_COMPACTION_QUIET_SECS:=30}"
+: "${SERENEDB_SETTLE_MAX_SECS:=14400}"
 PSQL=(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -At)
+metric() { "${PSQL[@]}" -c "SELECT coalesce(sum(value), 0)::BIGINT FROM sdb_metrics WHERE metric IN ($1)"; }
 
-"${PSQL[@]}" -c "ALTER TABLE otel_logs_idx SET (compaction_interval = 0)" >/dev/null
-until [[ "$("${PSQL[@]}" -c "SELECT coalesce(sum(value), 0)::BIGINT FROM sdb_metrics
-          WHERE metric IN ('compaction_active', 'compaction_pending', 'cleanup_active',
-                           'cleanup_pending', 'index_uploads_pending', 'num_buffered_docs')")" == 0 ]]; do
+t0=$(date +%s); quiet_since=$t0; last=""
+while :; do
+    now=$(date +%s)
+    busy=$(metric "'compaction_active', 'compaction_pending'")
+    segments=$(metric "'num_segments'")
+    [[ "$busy" != 0 || "$segments" != "$last" ]] && quiet_since=$now
+    last=$segments
+    (( now - quiet_since >= SERENEDB_COMPACTION_QUIET_SECS )) && break
+    (( now - t0 > SERENEDB_SETTLE_MAX_SECS )) && { echo "compaction still running after ${SERENEDB_SETTLE_MAX_SECS}s" >&2; exit 1; }
     sleep 1
 done
-echo "settled: $("${PSQL[@]}" -c "SELECT coalesce(sum(value), 0)::BIGINT FROM sdb_metrics WHERE metric = 'num_segments'") segments"
+"${PSQL[@]}" -c "ALTER TABLE otel_logs_idx SET (compaction_interval = 0)" >/dev/null
+until [[ "$(metric "'compaction_active', 'compaction_pending', 'cleanup_active', 'cleanup_pending',
+                    'index_uploads_pending', 'num_buffered_docs'")" == 0 ]]; do
+    sleep 1
+done
+echo "settled: $(metric "'num_segments'") segments after $(( $(date +%s) - t0 ))s"
