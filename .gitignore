@@ -71,3 +71,4 @@ node_modules/
 frontend/.build/
 frontend/results.json.??????
 .minio/
+.minio-test-*/

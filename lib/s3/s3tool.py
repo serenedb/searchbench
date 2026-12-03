@@ -40,7 +40,8 @@ def _hmac(key, msg):
     return hmac.new(key, msg.encode(), hashlib.sha256).digest()
 
 
-def request(method, path, query=None, body=b'', headers=None):
+def sign(method, path, query=None, body=b'', headers=None, user_agent=USER_AGENT):
+    """The request's target (path and query string) and its signed headers."""
     host = urllib.parse.urlsplit(ENDPOINT).netloc
     canonical_query = '&'.join(f'{_quote(k)}={_quote(str(v))}' for k, v in sorted((query or {}).items()))
     canonical_uri = _quote(path, safe='/-_.~')
@@ -58,9 +59,13 @@ def request(method, path, query=None, body=b'', headers=None):
     signature = hmac.new(key, to_sign.encode(), hashlib.sha256).hexdigest()
     signed['authorization'] = (f'AWS4-HMAC-SHA256 Credential={KEY_ID}/{scope}, '
                                f'SignedHeaders={names}, Signature={signature}')
-    signed['user-agent'] = USER_AGENT
-    url = ENDPOINT + canonical_uri + (f'?{canonical_query}' if canonical_query else '')
-    req = urllib.request.Request(url, data=body if method in ('PUT', 'POST') else None,
+    signed['user-agent'] = user_agent
+    return canonical_uri + (f'?{canonical_query}' if canonical_query else ''), signed
+
+
+def request(method, path, query=None, body=b'', headers=None):
+    target, signed = sign(method, path, query, body, headers)
+    req = urllib.request.Request(ENDPOINT + target, data=body if method in ('PUT', 'POST') else None,
                                  method=method, headers=signed)
     try:
         with urllib.request.urlopen(req, timeout=300) as resp:

@@ -4,7 +4,9 @@
 # fork, at the release serenedb's CI pins -- run natively, with its data and keys
 # kept in SEARCHBENCH_MINIO_DIR, so a loaded index and the endpoint and keys an
 # engine stored survive from the --index run to every query-only run. Every
-# request goes to MinIO's audit log, which lib/s3/account.py reads.
+# request goes to MinIO's audit log, which lib/s3/account.py reads; the log is
+# sent in batches through a deep queue, because one entry per POST fell behind
+# ClickHouse's 1B load and MinIO dropped 7% of the entries.
 #
 #   lib/s3/minio ensure   install if missing, start if not running, create the bucket
 #   lib/s3/minio env      print the SEARCHBENCH_S3_* settings as export lines
@@ -94,6 +96,8 @@ ensure() {
             MINIO_AUDIT_WEBHOOK_ENABLE_searchbench=on \
             MINIO_AUDIT_WEBHOOK_ENDPOINT_searchbench="http://127.0.0.1:${SEARCHBENCH_MINIO_AUDIT_PORT}/" \
             MINIO_AUDIT_WEBHOOK_QUEUE_DIR_searchbench="$DIR/audit-queue" \
+            MINIO_AUDIT_WEBHOOK_BATCH_SIZE_searchbench=1000 \
+            MINIO_AUDIT_WEBHOOK_QUEUE_SIZE_searchbench=1000000 \
             "$BIN" server "$DIR/data" --address "127.0.0.1:${SEARCHBENCH_MINIO_PORT}"
     fi
     local i
@@ -110,7 +114,7 @@ drain() {
     local last="" now i
     for i in $(seq 1 120); do
         now=$(find "$DIR/audit" -name 'audit-*.jsonl' -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')
-        [[ "$now" == "$last" ]] && return 0
+        [[ "$now" == "$last" && -z "$(find "$DIR/audit-queue" -type f -print -quit)" ]] && return 0
         last=$now
         sleep 2
     done

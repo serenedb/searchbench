@@ -133,6 +133,10 @@ restart). The bucket's bytes and objects after the settle are `object_size` and
 its local copies are dropped while it is stopped: dropping the page cache does
 not touch what the engine itself keeps.
 
+The driver checks the log against MinIO's own count of the requests it served
+and warns when entries are missing; `lib/s3/test_minio_audit.py` checks that the
+log keeps up with a burst of requests faster than any engine's load.
+
 ## Smoke mode
 
 `SEARCHBENCH_DATASET=otel_logs_1m ./benchmark.sh --index` (with
