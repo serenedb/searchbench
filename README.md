@@ -11,7 +11,7 @@ queries cover a regime TextBench skips.
 The runner shape follows
 [ClickBench](https://github.com/ClickHouse/ClickBench): each engine
 implements `./install`, `./start`, `./stop`, `./check`, `./load`,
-`./query`, `./data-size`; the shared `lib/benchmark.sh` orchestrates.
+`./query`, `./data-dirs`; the shared `lib/benchmark.sh` orchestrates.
 
 ## Results page
 
@@ -93,12 +93,49 @@ Required scripts (run from the engine dir; non-zero exit = failure):
 | `check` | exit 0 once the engine answers a trivial query |
 | `load` | ingest `$SEARCHBENCH_DATA_DIR/part_*.parquet`, build the index |
 | `query` | one query on stdin → rows on stdout; **last stderr line = elapsed seconds**; optional `SEARCHBENCH_ROWS=<n>` on stderr |
-| `data-size` | print on-disk bytes of the dataset + index |
+| `data-dirs` | print the host directories holding all of the engine's state, one per line (data, indexes, WAL, metadata, the caches it keeps on disk; not its log output); the driver measures them |
 | `queries.sql` \| `queries.dsl` | the 92 `-- QNN task=…`-tagged queries, in result-row order |
 
-Optional: `version` (prints the engine version, recorded in results) and
-`watch-load` (live load progress). Easiest start: copy an existing adapter
-(e.g. `postgres/`) and adapt it.
+Optional:
+
+| Script | Contract |
+|---|---|
+| `version` | print the engine version, recorded in results |
+| `settle` | return once the work the engine keeps doing after `./load` is over (merges, uploads, cleanup); timed as `settle_time`, apart from `load_time` |
+| `drop-local-copies` | s3 storage, engine stopped: delete the engine's local copies of object-store data, so the next try reads the store |
+| `watch-load` | live load progress |
+| `data-size` | print on-disk bytes; the older per-adapter measure, used only by adapters without `data-dirs` |
+
+Easiest start: copy an existing adapter (e.g. `postgres/`) and adapt it.
+
+## S3 storage
+
+`SEARCHBENCH_STORAGE=s3 ./benchmark.sh --index` runs an engine with its data in
+an S3 bucket, as its own column `<Engine> (s3)`, for adapters whose
+`benchmark.sh` exports `SEARCHBENCH_S3_SUPPORTED=yes` (SereneDB). The driver
+hands the adapter the store and a prefix of its own in `SEARCHBENCH_S3_ENDPOINT`,
+`_REGION`, `_BUCKET`, `_PREFIX`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` and
+`_URL_STYLE`, wipes the prefix before an `--index` run, and lets the engine keep
+at most `SEARCHBENCH_S3_CACHE_GIB` (default 64) of its data in a local cache.
+
+Without `SEARCHBENCH_S3_ENDPOINT`, the store is the box's MinIO, which
+`lib/s3/minio` installs (Pigsty's maintained fork, checksum-verified), starts
+on `127.0.0.1:9310` and keeps running with its data and keys in `.minio/`, so a
+query-only run finds what the `--index` run loaded.
+
+Every request the engine makes to the store is counted from the store's own
+request log, by type (GET, PUT, POST, DELETE, LIST, HEAD, other) with the bytes
+sent to and read from the store: for the load and the settle in the load
+record (`s3_load`, `s3_settle`), and per query in the results (`s3`: the
+engine's start, each try, and the rest of the query's span until the next
+restart). The bucket's bytes and objects after the settle are `object_size` and
+`object_count`. An s3 engine restarts before every query at every scale, and
+its local copies are dropped while it is stopped: dropping the page cache does
+not touch what the engine itself keeps.
+
+The driver checks the log against MinIO's own count of the requests it served
+and warns when entries are missing; `lib/s3/test_minio_audit.py` checks that the
+log keeps up with a burst of requests faster than any engine's load.
 
 ## Smoke mode
 
@@ -124,7 +161,10 @@ real run.
 - `load_time` and `data_size` are reported separately, measured by
   `lib/benchmark.sh` around each engine's `./load` (synchronous; live
   progress goes to an optional `./watch-load` sidecar in a second
-  terminal).
+  terminal). `data_size` is `du` of every directory the adapter's
+  `./data-dirs` names, after `./settle`: all the engine keeps, nothing left
+  out (`size_rule: "du"` in the load record; `"adapter"` for the older
+  per-adapter `./data-size`).
 - No cross-engine correctness validation.
 
 ## Hardware

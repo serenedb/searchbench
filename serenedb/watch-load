@@ -5,12 +5,8 @@
 
 set -euo pipefail
 
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 : "${SEARCHBENCH_PROGRESS_INTERVAL:=10}"
-: "${SERENED_DATA_DIR:=}"
 PSQL=(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -tA)
 
 read -r -d '' poll_query <<'PG' || true

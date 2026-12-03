@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# The local object store of SEARCHBENCH_STORAGE=s3 runs without an external
+# SEARCHBENCH_S3_ENDPOINT: one long-lived MinIO per box -- Pigsty's maintained
+# fork, at the release serenedb's CI pins -- run natively, with its data and keys
+# kept in SEARCHBENCH_MINIO_DIR, so a loaded index and the endpoint and keys an
+# engine stored survive from the --index run to every query-only run. Every
+# request goes to MinIO's audit log, which lib/s3/account.py reads; the log is
+# sent in batches through a deep queue, because one entry per POST fell behind
+# ClickHouse's 1B load and MinIO dropped 7% of the entries.
+#
+#   lib/s3/minio ensure   install if missing, start if not running, create the bucket
+#   lib/s3/minio env      print the SEARCHBENCH_S3_* settings as export lines
+#   lib/s3/minio drain    wait until the audit log has stopped growing
+#   lib/s3/minio requests print MinIO's own count of the S3 requests it served
+#   lib/s3/minio stop
+set -euo pipefail
+
+S3_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+: "${SEARCHBENCH_MINIO_DIR:=$(cd "$S3_LIB/../.." && pwd)/.minio}"
+: "${SEARCHBENCH_MINIO_PORT:=9310}"
+: "${SEARCHBENCH_MINIO_AUDIT_PORT:=9311}"
+: "${SEARCHBENCH_PYTHON:=python3}"
+DIR="$SEARCHBENCH_MINIO_DIR"
+RELEASE=RELEASE.2026-08-04T00-00-00Z
+TARBALL=minio_20260804000000.0.0_linux_amd64.tar.gz
+SHA256=3c1d229209db049618cb9c6d4132fa2882b15cdded337511486e811c187eec08
+BIN="$DIR/bin/minio-$RELEASE"
+BUCKET=searchbench
+
+log() { printf '[minio] %s\n' "$*" >&2; }
+alive() { [[ -f "$1" ]] && kill -0 "$(cat "$1")" 2>/dev/null; }
+
+# daemon <pid file> <log> <command...>: run detached and without the caller's
+# open files, so a lock the caller holds does not live on in the store.
+daemon() {
+    local pidfile="$1" logfile="$2"; shift 2
+    (
+        for fd in /proc/$BASHPID/fd/*; do
+            fd=${fd##*/}
+            if [[ "$fd" =~ ^[0-9]+$ ]] && (( fd > 2 )); then eval "exec ${fd}>&-" 2>/dev/null; fi
+        done
+        exec "$@" </dev/null >>"$logfile" 2>&1
+    ) &
+    echo $! > "$pidfile"
+}
+
+install_minio() {
+    [[ -x "$BIN" ]] && return 0
+    local tmp; tmp=$(mktemp -d)
+    log "installing pgsty/silo $RELEASE"
+    curl -fsSL -o "$tmp/$TARBALL" "https://github.com/pgsty/silo/releases/download/$RELEASE/$TARBALL"
+    echo "$SHA256  $tmp/$TARBALL" | sha256sum -c --quiet - || { log "checksum mismatch"; rm -rf "$tmp"; exit 1; }
+    tar -xzf "$tmp/$TARBALL" -C "$tmp"
+    mkdir -p "$DIR/bin"
+    install -m 0755 "$(find "$tmp" -type f -name minio -perm -u+x | head -1)" "$BIN"
+    rm -rf "$tmp"
+}
+
+keys() {
+    if [[ ! -s "$DIR/keys.env" ]]; then
+        mkdir -p "$DIR"
+        ( umask 077
+          printf 'MINIO_ROOT_USER=searchbench\nMINIO_ROOT_PASSWORD=%s\n' \
+              "$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" > "$DIR/keys.env" )
+    fi
+    # shellcheck disable=SC1091
+    source "$DIR/keys.env"
+}
+
+print_env() {
+    keys
+    cat <<EOF
+export SEARCHBENCH_S3_ENDPOINT=http://127.0.0.1:${SEARCHBENCH_MINIO_PORT}
+export SEARCHBENCH_S3_REGION=us-east-1
+export SEARCHBENCH_S3_BUCKET=${BUCKET}
+export SEARCHBENCH_S3_URL_STYLE=path
+export SEARCHBENCH_S3_ACCESS_KEY_ID=${MINIO_ROOT_USER}
+export SEARCHBENCH_S3_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
+export SEARCHBENCH_S3_AUDIT_DIR=${DIR}/audit
+EOF
+}
+
+ensure() {
+    install_minio
+    keys
+    mkdir -p "$DIR/data" "$DIR/audit" "$DIR/audit-queue"
+    if ! alive "$DIR/receiver.pid"; then
+        daemon "$DIR/receiver.pid" "$DIR/receiver.log" \
+            "$SEARCHBENCH_PYTHON" "$S3_LIB/audit_receiver.py" "$DIR/audit" "$SEARCHBENCH_MINIO_AUDIT_PORT"
+    fi
+    if ! alive "$DIR/minio.pid"; then
+        log "starting on 127.0.0.1:${SEARCHBENCH_MINIO_PORT}, data in $DIR/data"
+        daemon "$DIR/minio.pid" "$DIR/minio.log" env \
+            MINIO_ROOT_USER="$MINIO_ROOT_USER" MINIO_ROOT_PASSWORD="$MINIO_ROOT_PASSWORD" \
+            MINIO_BROWSER=off MINIO_PROMETHEUS_AUTH_TYPE=public \
+            MINIO_AUDIT_WEBHOOK_ENABLE_searchbench=on \
+            MINIO_AUDIT_WEBHOOK_ENDPOINT_searchbench="http://127.0.0.1:${SEARCHBENCH_MINIO_AUDIT_PORT}/" \
+            MINIO_AUDIT_WEBHOOK_QUEUE_DIR_searchbench="$DIR/audit-queue" \
+            MINIO_AUDIT_WEBHOOK_BATCH_SIZE_searchbench=1000 \
+            MINIO_AUDIT_WEBHOOK_QUEUE_SIZE_searchbench=1000000 \
+            "$BIN" server "$DIR/data" --address "127.0.0.1:${SEARCHBENCH_MINIO_PORT}"
+    fi
+    local i
+    for i in $(seq 1 60); do
+        curl -fsS -o /dev/null "http://127.0.0.1:${SEARCHBENCH_MINIO_PORT}/minio/health/live" 2>/dev/null && break
+        alive "$DIR/minio.pid" || { log "MinIO exited; see $DIR/minio.log"; tail -5 "$DIR/minio.log" >&2; exit 1; }
+        sleep 1
+    done
+    eval "$(print_env)"
+    "$SEARCHBENCH_PYTHON" "$S3_LIB/s3tool.py" mkbucket
+}
+
+drain() {
+    local last="" now i
+    for i in $(seq 1 120); do
+        now=$(find "$DIR/audit" -name 'audit-*.jsonl' -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')
+        [[ "$now" == "$last" && -z "$(find "$DIR/audit-queue" -type f -print -quit)" ]] && return 0
+        last=$now
+        sleep 2
+    done
+    log "audit log still growing after 240s"
+}
+
+requests() {
+    curl -fsS "http://127.0.0.1:${SEARCHBENCH_MINIO_PORT}/minio/v2/metrics/cluster" \
+        | awk '$1 ~ /^minio_s3_requests_total\{/ { s += $2 } END { printf "%d\n", s }'
+}
+
+stop() {
+    local p
+    for p in minio receiver; do
+        if alive "$DIR/$p.pid"; then kill "$(cat "$DIR/$p.pid")"; fi
+        rm -f "$DIR/$p.pid"
+    done
+}
+
+case "${1:-}" in
+    ensure) ensure ;;
+    env) print_env ;;
+    drain) drain ;;
+    requests) requests ;;
+    stop) stop ;;
+    *) echo "usage: lib/s3/minio ensure|env|drain|requests|stop" >&2; exit 2 ;;
+esac

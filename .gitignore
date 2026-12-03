@@ -5,8 +5,12 @@
 **/.tmp
 
 serenedb/serened_data/
+serenedb/serened_data_s3/
+serenedb/serened_data*.pid
+serenedb/serened_s3.conf
 serenedb/serened.pid
 serenedb/serenedb_metrics.txt
+**/results/*.timeline.jsonl
 
 elastic/es-data/
 elastic/es-data-100m/
@@ -66,3 +70,5 @@ manticore/manticore-data/
 node_modules/
 frontend/.build/
 frontend/results.json.??????
+.minio/
+.minio-test-*/

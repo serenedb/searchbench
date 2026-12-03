@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# s3 storage, server stopped: delete its copies of object-store blocks
+# (temp/external_file_cache), which a restart keeps, so a cold try reads the store.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
+
+[[ -d "${SERENED_DATA_DIR}/temp/external_file_cache" ]] || exit 0
+if [[ -n "$SERENED_BIN" ]]; then
+    rm -rf "${SERENED_DATA_DIR:?}/temp/external_file_cache"
+else
+    docker run --rm -v "${SERENED_DATA_DIR}/temp:/t" alpine rm -rf /t/external_file_cache
+fi

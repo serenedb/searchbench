@@ -3,10 +3,9 @@
 # Dumps server metrics (with headers, aligned) for post-run inspection.
 set -e
 
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
+out=sdb_metrics.txt
+[[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]] && out=sdb_metrics_s3.txt
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" \
-    -c 'select * from sdb_metrics;' > sdb_metrics.txt
+    -c 'select * from sdb_metrics;' > "$out"

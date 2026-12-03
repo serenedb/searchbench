@@ -7,17 +7,18 @@
 # Reads $SEARCHBENCH_DATA_DIR/part_*.parquet -- whatever download step put there;
 # no scale-specific logic here.
 #
+# s3 storage: the table goes to a tablespace on the bucket prefix the driver gave
+# this engine (s3.sql), with the store's keys as a persistent secret.
+#
 # Live progress: ./watch-load in another terminal; independent of this script so
 # never contributes to load_time.
 
 set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
 
 : "${SEARCHBENCH_DATASET:=otel_logs_1b}"
 : "${SEARCHBENCH_DATA_DIR:?SEARCHBENCH_DATA_DIR must be set to a directory containing part_*.parquet (no default)}"
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
 PSQL=(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1)
 
 [[ -d "$SEARCHBENCH_DATA_DIR" ]] \
@@ -28,4 +29,13 @@ shopt -u nullglob
 [[ ${#parquet[@]} -gt 0 ]] \
   || { echo "no part_*.parquet in $SEARCHBENCH_DATA_DIR" >&2; exit 1; }
 
-"${PSQL[@]}" -v parquet_glob="${SEARCHBENCH_DATA_DIR}/part_*.parquet" -f create.sql
+s3=()
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    use_ssl=false
+    [[ "$SEARCHBENCH_S3_ENDPOINT" == https://* ]] && use_ssl=true
+    "${PSQL[@]}" -v endpoint="${SEARCHBENCH_S3_ENDPOINT#*://}" -v use_ssl="$use_ssl" \
+        -v location="s3://${SEARCHBENCH_S3_BUCKET}/${SEARCHBENCH_S3_PREFIX}" -f s3.sql
+    s3=(-v s3_tablespace=searchbench_s3)
+fi
+
+"${PSQL[@]}" "${s3[@]}" -v parquet_glob="${SEARCHBENCH_DATA_DIR}/part_*.parquet" -f create.sql
