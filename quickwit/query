@@ -25,10 +25,21 @@ if "error" in d and "hits" not in d:
     print(json.dumps(d["error"])[:300], file=sys.stderr); sys.exit(1)
 aggs = d.get("aggregations") or {}
 if aggs:
+    def key_of(bucket):
+        return bucket.get("key_as_string", bucket.get("key"))
+    rows, nested = [], False
     for name, a in aggs.items():
         for b in a.get("buckets", []):
-            print(json.dumps({"key": b.get("key_as_string", b.get("key")),
-                              "doc_count": b.get("doc_count")}))
+            subs = [s for v in b.values() if isinstance(v, dict) and "buckets" in v for s in v["buckets"]]
+            if subs:
+                nested = True
+                rows += [{"key": "%s|%s" % (key_of(b), key_of(s)), "doc_count": s.get("doc_count")} for s in subs]
+            else:
+                rows.append({"key": key_of(b), "doc_count": b.get("doc_count")})
+    if nested:
+        rows = sorted(rows, key=lambda r: -r["doc_count"])[:20]
+    for r in rows:
+        print(json.dumps(r))
 elif d.get("hits", {}).get("hits"):
     for h in d["hits"]["hits"]:
         print(json.dumps(h.get("_source", h)))
