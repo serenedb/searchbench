@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 : "${OS_PORT:=9200}"
 : "${OS_DATA_DIR:=${PWD}/os-data}"
-: "${OS_IMAGE:=opensearchproject/opensearch:3.8.0}"
+: "${OS_IMAGE:=opensearchproject/opensearch:3.10.1}"
 : "${OS_CONTAINER:=searchbench-os}"
 # JVM heap; SEARCHBENCH_HEAP keeps ES/OS equal (both), OS_HEAP overrides one
 : "${OS_HEAP:=${SEARCHBENCH_HEAP:-30g}}"

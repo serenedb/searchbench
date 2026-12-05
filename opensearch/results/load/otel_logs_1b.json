@@ -2,10 +2,10 @@
   "engine": "OpenSearch",
   "dataset": "otel_logs_1b",
   "build": "",
-  "engine_version": "3.8.0",
-  "load_time": 11593.821,
-  "data_size": 146603821835,
-  "os": "Ubuntu 24.04.4 LTS",
-  "date": "2026-09-07",
+  "engine_version": "3.10.1",
+  "load_time": 10080.442,
+  "data_size": 135195675600,
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-04",
   "loaded_by": "queries.dsl"
 }
