@@ -77,14 +77,7 @@ def bulk_post(session: requests.Session, body: bytes, n: int) -> tuple[int, int]
     backoff, retries = 1.0, 0
     url = f"{QW_URL}/api/v1/{QW_INDEX}/ingest"
     while True:
-        try:
-            resp = session.post(url, data=body, headers=_HEADERS, timeout=600)
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-            retries += 1
-            print(f"  connect error ({type(e).__name__}); retry {retries}", flush=True)
-            time.sleep(min(backoff, 30.0)); backoff *= 2
-            session = requests.Session()
-            continue
+        resp = session.post(url, data=body, headers=_HEADERS)
         if resp.status_code in (429, 503):
             retries += 1
             time.sleep(min(backoff, 30.0)); backoff *= 2
@@ -99,6 +92,7 @@ def ingest_segment(args: tuple) -> dict:
     pf = pq.ParquetFile(file_path)
     q: queue.Queue = queue.Queue(maxsize=workers_n * 4)
     stats = {"indexed": 0, "retries": 0}
+    failures = []
     lock = threading.Lock()
 
     def worker():
@@ -108,21 +102,33 @@ def ingest_segment(args: tuple) -> dict:
             if item is None:
                 q.task_done(); break
             body, n = item
-            ok, r = bulk_post(session, body, n)
-            with lock:
-                stats["indexed"] += ok; stats["retries"] += r
-            q.task_done()
+            try:
+                if failures:
+                    continue
+                ok, r = bulk_post(session, body, n)
+                with lock:
+                    stats["indexed"] += ok; stats["retries"] += r
+            except Exception as e:
+                print(f"{tag} bulk failed: {e!r}", flush=True)
+                failures.append(e)
+            finally:
+                q.task_done()
 
     ws = [threading.Thread(target=worker, daemon=True) for _ in range(workers_n)]
     for w in ws:
         w.start()
-    for rg_idx in range(rg_start, rg_end):
-        for batch in pf.read_row_group(rg_idx).to_batches(max_chunksize=batch_size):
-            q.put(batch_to_ndjson(batch))
+    batches = (batch for rg_idx in range(rg_start, rg_end)
+               for batch in pf.read_row_group(rg_idx).to_batches(max_chunksize=batch_size))
+    for batch in batches:
+        if failures:
+            break
+        q.put(batch_to_ndjson(batch))
     for _ in ws:
         q.put(None)
     for w in ws:
         w.join()
+    if failures:
+        raise RuntimeError(f"{tag} stopped after a failed bulk: {failures[0]!r}")
     print(f"{tag} done — {stats['indexed']:,} docs", flush=True)
     return stats
 
@@ -137,7 +143,7 @@ def process_file(file_path: str, batch_size: int, num_processes: int, workers_n:
             for i in range(num_processes) if i * rg_per < total_rg]
     t0 = time.monotonic()
     with Pool(processes=len(segs)) as pool:
-        results = pool.map(ingest_segment, segs)
+        results = list(pool.imap_unordered(ingest_segment, segs))
     el = time.monotonic() - t0
     total = sum(r["indexed"] for r in results)
     print(f"File done: {total:,} docs in {el:.1f}s  ({total/el:,.0f} docs/s)", flush=True)

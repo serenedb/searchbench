@@ -2,6 +2,9 @@
 # Derived from ClickHouse/TextBench@main elasticsearch/ingest.py (Apache-2.0), modified for SearchBench:
 #   * Vectorized Timestamp -> epoch-millis via pyarrow compute (ES parses numeric as epoch_millis)
 #   * TimestampTime (redundant ms twin) dropped to match SQL engines
+#   * A bulk is never resent once OpenSearch may have applied it: no client timeout, only an HTTP 429
+#     rejection is retried, and any failed bulk or document fails the load (upstream resent timed-out
+#     bulks, duplicating documents)
 # Parallelism: upstream per-row-group model — N processes each own a slice of row groups, M bulk-HTTP threads each.
 """High-throughput Parquet -> Elasticsearch ingest."""
 
@@ -93,29 +96,21 @@ def batch_to_ndjson(batch: pa.RecordBatch) -> bytes:
 def bulk_post(session: requests.Session, index: str, body: bytes, n_docs: int) -> tuple[int, int]:
     backoff, retries = 1.0, 0
     while True:
-        try:
-            resp = session.post(
-                f"{ES_URL}/{index}/_bulk",
-                data=body,
-                headers={"Content-Type": "application/x-ndjson"},
-                timeout=120,
-            )
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-            retries += 1
-            print(f"  connect error ({type(e).__name__}); retry {retries}", flush=True)
-            time.sleep(min(backoff, 30.0)); backoff *= 2
-            session = requests.Session()
-            continue
+        resp = session.post(
+            f"{ES_URL}/{index}/_bulk",
+            data=body,
+            headers={"Content-Type": "application/x-ndjson"},
+        )
         if resp.status_code == 429:
             retries += 1
             time.sleep(min(backoff, 30.0)); backoff *= 2
             continue
         resp.raise_for_status()
         result = resp.json()
-        errors = sum(1 for it in result.get("items", []) if it.get("index", {}).get("error"))
+        errors = [it["index"]["error"] for it in result.get("items", []) if it.get("index", {}).get("error")]
         if errors:
-            print(f"  WARNING: {errors}/{n_docs} indexing errors in {index}", flush=True)
-        return n_docs - errors, retries
+            raise RuntimeError(f"{len(errors)}/{n_docs} indexing errors in {index}, first: {errors[0]}")
+        return n_docs, retries
 
 
 def ingest_segment(args: tuple) -> dict:
@@ -126,6 +121,7 @@ def ingest_segment(args: tuple) -> dict:
 
     ndjson_q: queue.Queue = queue.Queue(maxsize=bulk_workers * 4)
     stats = {"indexed": 0, "retries": 0}
+    failures = []
     lock = threading.Lock()
 
     def bulk_worker():
@@ -136,39 +132,57 @@ def ingest_segment(args: tuple) -> dict:
                 ndjson_q.task_done()
                 break
             body, n_docs = item
-            if len(indices) == 1:
-                ok, retries = bulk_post(sessions[indices[0]], indices[0], body, n_docs)
-            else:
-                fan: dict = {}
+            try:
+                if failures:
+                    continue
+                if len(indices) == 1:
+                    ok, retries = bulk_post(sessions[indices[0]], indices[0], body, n_docs)
+                else:
+                    fan: dict = {}
 
-                def post_to(idx):
-                    fan[idx] = bulk_post(sessions[idx], idx, body, n_docs)
+                    def post_to(idx):
+                        try:
+                            fan[idx] = bulk_post(sessions[idx], idx, body, n_docs)
+                        except Exception as e:
+                            fan[idx] = e
 
-                ts = [threading.Thread(target=post_to, args=(idx,)) for idx in indices]
-                for t in ts:
-                    t.start()
-                for t in ts:
-                    t.join()
-                ok = fan[indices[0]][0]
-                retries = sum(r[1] for r in fan.values())
-            with lock:
-                stats["indexed"] += ok
-                stats["retries"] += retries
-            ndjson_q.task_done()
+                    ts = [threading.Thread(target=post_to, args=(idx,)) for idx in indices]
+                    for t in ts:
+                        t.start()
+                    for t in ts:
+                        t.join()
+                    for r in fan.values():
+                        if isinstance(r, Exception):
+                            raise r
+                    ok = fan[indices[0]][0]
+                    retries = sum(r[1] for r in fan.values())
+                with lock:
+                    stats["indexed"] += ok
+                    stats["retries"] += retries
+            except Exception as e:
+                print(f"{tag} bulk failed: {e!r}", flush=True)
+                failures.append(e)
+            finally:
+                ndjson_q.task_done()
 
     workers = [threading.Thread(target=bulk_worker, daemon=True) for _ in range(bulk_workers)]
     for w in workers:
         w.start()
 
-    for rg_idx in range(rg_start, rg_end):
-        for batch in pf.read_row_group(rg_idx).to_batches(max_chunksize=batch_size):
-            ndjson_q.put((batch_to_ndjson(batch), batch.num_rows))
+    batches = (batch for rg_idx in range(rg_start, rg_end)
+               for batch in pf.read_row_group(rg_idx).to_batches(max_chunksize=batch_size))
+    for batch in batches:
+        if failures:
+            break
+        ndjson_q.put((batch_to_ndjson(batch), batch.num_rows))
 
     for _ in workers:
         ndjson_q.put(None)
     for w in workers:
         w.join()
 
+    if failures:
+        raise RuntimeError(f"{tag} stopped after a failed bulk: {failures[0]!r}")
     print(f"{tag} done — {stats['indexed']:,} docs", flush=True)
     return stats
 
@@ -188,7 +202,7 @@ def process_file(file_path: str, indices: list, batch_size: int, num_processes: 
 
     t0 = time.monotonic()
     with Pool(processes=len(segments)) as pool:
-        results = pool.map(ingest_segment, segments)
+        results = list(pool.imap_unordered(ingest_segment, segments))
     elapsed = time.monotonic() - t0
     total = sum(r["indexed"] for r in results)
     print(f"File done: {total:,} docs in {elapsed:.1f}s  ({total/elapsed:,.0f} docs/s)", flush=True)
