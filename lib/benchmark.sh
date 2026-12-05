@@ -202,8 +202,8 @@ flush_caches() {
     sync
     if [[ -w /proc/sys/vm/drop_caches ]]; then
         echo 3 > /proc/sys/vm/drop_caches
-    elif sudo -n true 2>/dev/null; then
-        echo 3 | sudo -n tee /proc/sys/vm/drop_caches >/dev/null
+    elif echo 3 | sudo -n tee /proc/sys/vm/drop_caches >/dev/null 2>&1; then
+        :
     else
         # Can't flush — cold tries run hot, but smoke/dev still work without sudo.
         warn "cannot drop /proc/sys/vm/drop_caches (no root, no NOPASSWD sudo) — cold tries will run hot"
