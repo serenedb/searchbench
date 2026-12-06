@@ -1,7 +1,7 @@
 # CrateDB adapter env defaults. Sourced, not executed.
 
 : "${CRATE_HTTP_PORT:=4200}"
-: "${CRATE_IMAGE:=crate:6.4.1}"
+: "${CRATE_IMAGE:=crate:6.5.2}"
 : "${CRATE_CONTAINER:=searchbench-cratedb}"
 : "${CRATE_DATA_DIR:=${PWD}/crate_data}"
 : "${CRATE_TABLE:=otel_logs}"
