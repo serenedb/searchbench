@@ -2,10 +2,10 @@
   "engine": "CrateDB",
   "dataset": "otel_logs_100m",
   "build": "",
-  "engine_version": "6.4.1",
-  "load_time": 1964.573,
-  "data_size": 33229872873,
-  "os": "Ubuntu 24.04.4 LTS",
-  "date": "2026-09-13",
+  "engine_version": "6.5.2",
+  "load_time": 2004.373,
+  "data_size": 26974952301,
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-05",
   "loaded_by": "queries.sql"
 }
