@@ -2,10 +2,10 @@
   "engine": "Manticore",
   "dataset": "otel_logs_1b",
   "build": "",
-  "engine_version": "29.9.0",
-  "load_time": 12184.462,
-  "data_size": 369135697920,
-  "os": "Ubuntu 24.04.4 LTS",
-  "date": "2026-09-20",
+  "engine_version": "32.1.3",
+  "load_time": 12457.520,
+  "data_size": 368694419456,
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-06",
   "loaded_by": "queries.manticore"
 }
