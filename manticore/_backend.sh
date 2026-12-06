@@ -1,7 +1,7 @@
 # Manticore Search adapter env defaults. Sourced (not executed).
 
 : "${MANTICORE_HTTP_PORT:=9308}"
-: "${MANTICORE_IMAGE:=manticoresearch/manticore:latest}"
+: "${MANTICORE_IMAGE:=manticoresearch/manticore:32.1.3}"
 : "${MANTICORE_CONTAINER:=searchbench-manticore}"
 # Data lives in a project-local bind-mount dir (like the other docker engines:
 # arango_data/, es-data/, clickhouse_data/, ...), NOT a named docker volume.
