@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TigerData entrypoint: set engine identity, hand off to ../lib/benchmark.sh.
-# TigerData = Postgres 18.4 + TimescaleDB 2.29.2 + pg_textsearch 1.4.0 (BM25
+# TigerData = Postgres 18.7 + TimescaleDB 2.32.2 + pg_textsearch 1.6.0 (BM25
 # inverted index on Postgres pages).
 # ./load reads parquet via a serened container since Postgres can't read parquet.
 # Hybrid: pg_textsearch BM25 for relevance ranking (top-K), Postgres' own

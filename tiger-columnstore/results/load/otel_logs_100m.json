@@ -2,10 +2,10 @@
   "engine": "TigerData-columnstore",
   "dataset": "otel_logs_100m",
   "build": "",
-  "engine_version": "1.4.0",
-  "load_time": 1896.375,
-  "data_size": 5615591424,
-  "os": "Ubuntu 24.04.4 LTS",
-  "date": "2026-09-04",
+  "engine_version": "1.6.0",
+  "load_time": 2042.497,
+  "data_size": 5613723648,
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-06",
   "loaded_by": "queries.sql"
 }
