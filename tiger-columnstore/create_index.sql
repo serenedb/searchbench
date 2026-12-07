@@ -10,7 +10,7 @@
 -- columnstore's own sparse indexes (minmax / bloom / firstlast) remain, and those
 -- skip ~1000-row batches rather than locating rows. The hypercore table access
 -- method -- the one form that carried B-tree indexes over columnstore chunks --
--- shipped in 2.18 and was removed in 2.22, so on 2.29.2 there is no configuration
+-- shipped in 2.18 and was removed in 2.22, so on 2.32.2 there is no configuration
 -- in which a BM25 or GIN index answers a query over a columnstore chunk. Every
 -- text predicate in queries.sql therefore decompresses and filters: slow, but
 -- correct.
