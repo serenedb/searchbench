@@ -19,7 +19,7 @@
 # / firstlast) remain, and the hypercore table access method -- the one form that
 # carried B-tree indexes over columnstore chunks -- shipped in TimescaleDB 2.18
 # and was removed in 2.22 ("btrees were not the right architecture"). So on
-# 2.29.2 every text predicate in queries.sql decompresses batches and filters.
+# 2.32.2 every text predicate in queries.sql decompresses batches and filters.
 # The trade being measured is disk footprint against query latency.
 set -e
 cd "$(dirname "$0")"
