@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Wipe cluster state so ./load rebuilds from scratch (stale segments would make
+# load_time meaningless), and make sure the engine is actually fetchable.
+set -euo pipefail
+cd "$(dirname "$0")"
+source conf/env.sh
+
+command -v curl >/dev/null || { echo "curl not on PATH" >&2; exit 1; }
+command -v jq   >/dev/null || { echo "jq not on PATH"   >&2; exit 1; }
+
+if [[ "$PINOT_BACKEND" == docker ]]; then
+    command -v docker >/dev/null || { echo "docker not on PATH" >&2; exit 1; }
+    echo "Pinot backend: docker ($PINOT_IMAGE, network $PINOT_DOCKER_NET)"
+    # Remove, not just stop: ./start recreates each container, and a leftover
+    # one from a previous run would carry that run's heap and mounts.
+    for name in server broker controller zookeeper; do
+        docker rm -f "${PINOT_CONTAINER_PREFIX}-${name}" >/dev/null 2>&1 || true
+    done
+    docker pull --quiet "$PINOT_IMAGE" >/dev/null
+else
+    [[ -x "$ADMIN" ]]              || { echo "pinot-admin.sh not found at $ADMIN" >&2; exit 1; }
+    [[ -x "$JAVA_HOME/bin/java" ]] || { echo "no JDK at $JAVA_HOME" >&2; exit 1; }
+    echo "Pinot backend: native ($PINOT_DIST)"
+    echo "JDK: $("$JAVA_HOME/bin/java" -version 2>&1 | head -1)"
+    ./stop >/dev/null 2>&1 || true
+    sleep 2
+fi
+
+echo "heap: server $SERVER_XMX, broker $BROKER_XMX, controller $CONTROLLER_XMX, ingest $INGEST_XMX"
+echo "parallelism: $PINOT_MIN_SEGMENTS build / $SEARCHBENCH_MAX_EXEC_THREADS exec threads"
+
+rm -rf "$PINOT_WORK"
+mkdir -p "$PINOT_WORK"/{zk,controller,server/data,server/segment,segments,shards,logs,tmp}
+if [[ "$PINOT_BACKEND" == docker ]]; then pinot_ensure_identity; fi
