@@ -50,7 +50,8 @@ SEARCHBENCH_DATA_DIR="${SEARCHBENCH_DATA_DIR%/}/${SEARCHBENCH_DATASET}"
 # can't stall the run for minutes. Capped value is a real number so the UI shows
 # it as the (slowest) latency. 0 disables; default 60. Once a try hits the cap,
 # run_one_query skips remaining tries (a timed-out try won't get faster) — see
-# below. Keep ui/index.html's TIMEOUT_CAP in sync so the UI flags capped cells.
+# below. Both ceilings go into the results file, so the frontend flags exactly
+# the tries that hit the ceiling they ran under.
 : "${SEARCHBENCH_QUERY_TIMEOUT:=60}"
 : "${SEARCHBENCH_COLD_TIMEOUT:=$SEARCHBENCH_QUERY_TIMEOUT}"
 # Smoke scales (100k/1m/100m) validate plumbing, not cold-vs-hot perf: download
@@ -175,6 +176,8 @@ die()  { printf '[%s] [ERROR] %s\n' "$(ts)" "$*" >&2; exit 1; }
 
 require() { command -v "$1" >/dev/null 2>&1 || die "missing required binary: $1"; }
 require jq
+[[ "$SEARCHBENCH_QUERY_TIMEOUT" =~ ^[0-9]+$ && "$SEARCHBENCH_COLD_TIMEOUT" =~ ^[0-9]+$ ]] \
+    || die "SEARCHBENCH_QUERY_TIMEOUT and SEARCHBENCH_COLD_TIMEOUT must be whole seconds"
 
 check_loop() {
     local i
@@ -398,6 +401,8 @@ write_json() {
         printf '  "tags": %s,\n'      "$ENGINE_TAGS"
         printf '  "load_time": %s,\n' "$load_secs"
         printf '  "data_size": %s,\n' "$data_size"
+        printf '  "query_timeout": %s,\n' "$SEARCHBENCH_QUERY_TIMEOUT"
+        printf '  "cold_timeout": %s,\n'  "$SEARCHBENCH_COLD_TIMEOUT"
         printf '  "result": %s,\n'    "$rj"
         printf '  "query_tags": %s'   "$qj"      # no trailing comma; optionals prepend ",\n"
         [[ "$DO_EXPLAIN" == yes ]] && \
