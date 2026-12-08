@@ -17,6 +17,11 @@ because the adapter needs `AlphanumericAnalyzer` (see Analyzer below), which is
 not in 1.6.0. Apache publishes one of these per day as
 `<version>-<commit>-<date>`.
 
+Not `:latest`, which is the same nightly rather than the newest release (it
+carries the digest of that day's snapshot, not of 1.6.0) and so moves under the
+benchmark from one run to the next. Once 1.7.0 ships it contains the analyzer,
+and this should become `apachepinot/pinot:1.7.0`.
+
 Under docker the containers get `--network host` on Linux, so the measured path
 is the same socket the native backend uses, with no bridge NAT between the
 driver and the broker. On a non-Linux host (docker in a VM) the adapter falls
