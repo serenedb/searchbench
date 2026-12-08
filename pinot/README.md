@@ -6,11 +6,11 @@ Lucene text index via `TEXT_MATCH`; the 21 BM25 `top_k` queries (Q33–Q53) are
 marked `UNSUPPORTED` because Pinot's text index returns an unscored docId set
 and has no relevance scoring, the same reason ClickHouse marks them.
 
-The published results were measured on a GCP n2-standard-32 (32 vCPU, 128 GB, Ubuntu 24.04) with
-a 1 TB pd-ssd attached. On a fresh box of that shape, `./provision-gcp.sh` does all of the below:
-mounts the data disk at `/data`, installs the toolchain (JDK 25 via Corretto, since Ubuntu 24.04
-has no package for it), builds Pinot from `master` with `-Pbin-dist`, and writes
-`~/.searchbench-env` pinning the runtime JDK to the build JDK. Source that file before running.
+`./provision-gcp.sh` prepares a fresh GCP box (we developed this on an n2-standard-32: 32 vCPU,
+128 GB, Ubuntu 24.04, data on a pd-ssd): it mounts the data disk at `/data`, installs the toolchain
+(JDK 25 via Corretto, since Ubuntu 24.04 has no package for it), builds Pinot from `master` with
+`-Pbin-dist`, and writes `~/.searchbench-env` pinning the runtime JDK to the build JDK. Source that
+file before running.
 
 `./provision-ec2.sh` does the same on Amazon Linux 2023, where the toolchain comes from `dnf` and
 `/data` is the instance's local NVMe. It is kept because ingestion behaves differently there:
