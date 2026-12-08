@@ -15,6 +15,8 @@ DATA_MNT=${DATA_MNT:-/data}
 JDK_PKG=${JDK_PKG:-java-25-amazon-corretto-devel}
 PINOT_REPO=${PINOT_REPO:-https://github.com/apache/pinot.git}
 PINOT_REF=${PINOT_REF:-master}
+# docker (default) pulls the official image and needs neither a JDK nor a build.
+PINOT_BACKEND=${PINOT_BACKEND:-docker}
 
 log() { echo "[provision] $*"; }
 
@@ -35,7 +37,9 @@ mount_nvme() {
 install_packages() {
     log "installing packages"
     # AL2023 preinstalls curl-minimal, which provides /usr/bin/curl and conflicts with the full curl package.
-    sudo dnf -y install git jq tar gzip "$JDK_PKG" python3 python3-pip docker >/dev/null
+    local jdk=("$JDK_PKG")
+    [[ "$PINOT_BACKEND" == native ]] || jdk=()
+    sudo dnf -y install git jq tar gzip "${jdk[@]}" python3 python3-pip docker >/dev/null
     pip3 install --quiet --user pyarrow
     sudo systemctl enable --now docker
     sudo usermod -aG docker "$USER" || true
@@ -70,10 +74,16 @@ build_pinot() {
     # Pin the runtime JDK to the build JDK for every later shell.
     local major
     major=$("$jh/bin/java" -version 2>&1 | head -1 | sed -E 's/.*"([0-9]+).*/\1/')
-    cat > "$HOME/.searchbench-env" <<EOF
+    cat >> "$HOME/.searchbench-env" <<EOF
 export PINOT_JAVA_HOME="$jh"
 export PINOT_MIN_JAVA=$major
 export PINOT_DIST="$DATA_MNT/pinot-dist"
+EOF
+}
+
+write_env() {
+    cat > "$HOME/.searchbench-env" <<EOF
+export PINOT_BACKEND="$PINOT_BACKEND"
 export PINOT_WORK="$DATA_MNT/pinot-work"
 export PINOT_TMPDIR="$DATA_MNT/tmp"
 export SEARCHBENCH_DATA_DIR="$DATA_MNT/searchbench-data"
@@ -85,7 +95,8 @@ main() {
     mount_nvme
     install_packages
     redirect_tmp
-    build_pinot
+    write_env
+    if [[ "$PINOT_BACKEND" == native ]]; then build_pinot; fi
     log "done. next: source ~/.searchbench-env && cd searchbench/pinot && ./benchmark.sh --index"
 }
 

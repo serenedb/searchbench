@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
-# Stop all four JVMs. Idempotent; leaves $PINOT_WORK data in place so ./start resumes.
+# Stop all four components. Idempotent; leaves $PINOT_WORK data in place so
+# ./start resumes. The driver calls this between queries for the cold cycle, and
+# waits for ./check to fail afterwards: mmap-backed engines pin page cache until
+# the process is really gone, so a half-stopped server would make drop_caches a
+# no-op and every "cold" query a hot one.
 set -uo pipefail
 cd "$(dirname "$0")"
 source conf/env.sh
 
 # Reverse start order so the server deregisters from Helix before ZK goes away.
+if [[ "$PINOT_BACKEND" == docker ]]; then
+    for name in server broker controller zookeeper; do
+        docker stop -t 30 "${PINOT_CONTAINER_PREFIX}-${name}" >/dev/null 2>&1 || true
+    done
+    exit 0
+fi
+
 for name in server broker controller zookeeper; do
     pidfile="$PINOT_WORK/logs/${name}.pid"
     [[ -f "$pidfile" ]] || continue

@@ -11,6 +11,9 @@ set -euo pipefail
 DATA=${DATA:-/data}
 JDK_URL=${JDK_URL:-https://corretto.aws/downloads/latest/amazon-corretto-25-x64-linux-jdk.tar.gz}
 PINOT_REF=${PINOT_REF:-master}
+# docker (default) pulls the official image and needs neither a JDK nor a build.
+# native builds Pinot from source into $DATA/pinot-dist, which takes ~20 minutes.
+PINOT_BACKEND=${PINOT_BACKEND:-docker}
 
 log() { echo "[provision] $*"; }
 
@@ -89,17 +92,39 @@ build_pinot() {
     tar -xzf "$src"/pinot-distribution/target/apache-pinot-*-bin.tar.gz \
         -C "$DATA/pinot-dist" --strip-components=1
 
-    local major
-    major=$("$jdk/bin/java" -version 2>&1 | head -1 | sed -E 's/.*"([0-9]+).*/\1/')
-    cat > "$HOME/.searchbench-env" <<EOF
-export PINOT_JAVA_HOME="$jdk"
-export PINOT_MIN_JAVA=$major
-export PINOT_DIST="$DATA/pinot-dist"
-export PINOT_WORK="$DATA/pinot-work"
-export PINOT_TMPDIR="$DATA/tmp"
-export SEARCHBENCH_DATA_DIR="$DATA/searchbench-data"
-export SEARCHBENCH_PYTHON="$HOME/sbvenv/bin/python"
-EOF
+}
+
+install_docker() {
+    if command -v docker >/dev/null 2>&1; then log "docker already present"; else
+        log "installing docker"
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io >/dev/null
+        sudo systemctl enable --now docker
+    fi
+    # Run docker as this user rather than through sudo: the adapter passes
+    # --user $(id -u):$(id -g) so that everything it writes under $PINOT_WORK
+    # stays ours, and sudo would undo that.
+    if ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+        sudo usermod -aG docker "$USER"
+        log "added $USER to the docker group; log out and back in before running the benchmark"
+    fi
+    docker info >/dev/null 2>&1 || log "NOTE: docker not usable in this shell yet (group change needs a new login)"
+}
+
+write_env() {
+    {
+        echo "export PINOT_BACKEND=\"$PINOT_BACKEND\""
+        echo "export PINOT_WORK=\"$DATA/pinot-work\""
+        echo "export PINOT_TMPDIR=\"$DATA/tmp\""
+        echo "export SEARCHBENCH_DATA_DIR=\"$DATA/searchbench-data\""
+        echo "export SEARCHBENCH_PYTHON=\"$HOME/sbvenv/bin/python\""
+        if [[ "$PINOT_BACKEND" == native ]]; then
+            local jdk="$DATA/jdk25" major
+            major=$("$jdk/bin/java" -version 2>&1 | head -1 | sed -E 's/.*"([0-9]+).*/\1/')
+            echo "export PINOT_JAVA_HOME=\"$jdk\""
+            echo "export PINOT_MIN_JAVA=$major"
+            echo "export PINOT_DIST=\"$DATA/pinot-dist\""
+        fi
+    } > "$HOME/.searchbench-env"
     log "wrote ~/.searchbench-env"
 }
 
@@ -107,8 +132,13 @@ main() {
     mount_data_disk
     check_disk
     install_packages
-    install_jdk25
-    build_pinot
+    if [[ "$PINOT_BACKEND" == native ]]; then
+        install_jdk25
+        build_pinot
+    else
+        install_docker
+    fi
+    write_env
     log "done. next: source ~/.searchbench-env && cd searchbench/pinot && ./benchmark.sh --index"
 }
 

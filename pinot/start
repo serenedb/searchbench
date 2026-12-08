@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Bring up ZK + controller + broker + server as four local JVMs. Idempotent:
-# a reachable broker means we are already up.
+# Bring up ZK + controller + broker + server, as four containers (docker
+# backend) or four local JVMs (native). Idempotent: a reachable broker means we
+# are already up.
 set -euo pipefail
 cd "$(dirname "$0")"
 source conf/env.sh
@@ -15,17 +16,41 @@ wait_port() {  # wait_port <host:port-url> <label> <tries>
         sleep 1
     done
     echo "$label did not come up: $url" >&2
+    dump_logs "$label"
     return 1
 }
 
-start_one() {  # start_one <logname> <xmx> <admin args...>
-    local name="$1" xmx="$2"; shift 2
-    JAVA_OPTS="-Xms1G -Xmx${xmx} -Djava.io.tmpdir=${PINOT_TMPDIR} -Dlog4j2.configurationFile=${PINOT_DIST}/conf/log4j2.xml" \
-        nohup "$ADMIN" "$@" > "$PINOT_WORK/logs/${name}.log" 2>&1 &
-    echo $! > "$PINOT_WORK/logs/${name}.pid"
+dump_logs() {  # dump_logs <component>
+    [[ "$PINOT_BACKEND" == docker ]] || return 0
+    echo "--- last 40 log lines from ${PINOT_CONTAINER_PREFIX}-$1 ---" >&2
+    docker logs --tail 40 "${PINOT_CONTAINER_PREFIX}-$1" 2>&1 >&2 || true
 }
 
-# ZooKeeper has no HTTP probe; poll the TCP port with the four-letter `ruok`.
+start_one() {  # start_one <component> <xmx> <admin args...>
+    local name="$1" xmx="$2"; shift 2
+    if [[ "$PINOT_BACKEND" == docker ]]; then
+        local args=()
+        while IFS= read -r a; do args+=("$a"); done < <(pinot_docker_common "$name")
+        docker rm -f "${PINOT_CONTAINER_PREFIX}-${name}" >/dev/null 2>&1 || true
+        docker run "${args[@]}" -e JAVA_OPTS="$(pinot_java_opts "$xmx")" \
+            "$PINOT_IMAGE" "$@" >/dev/null
+    else
+        JAVA_OPTS="$(pinot_java_opts "$xmx")" \
+            nohup "$ADMIN" "$@" > "$PINOT_WORK/logs/${name}.log" 2>&1 &
+        echo $! > "$PINOT_WORK/logs/${name}.pid"
+    fi
+}
+
+# A user-defined network is what gives the containers name resolution; host
+# networking needs none.
+if [[ "$PINOT_BACKEND" == docker ]]; then pinot_ensure_identity; fi
+
+if [[ "$PINOT_BACKEND" == docker && "$PINOT_DOCKER_NET" != host ]]; then
+    docker network inspect "$PINOT_NETWORK" >/dev/null 2>&1 \
+        || docker network create "$PINOT_NETWORK" >/dev/null
+fi
+
+# ZooKeeper has no HTTP probe; poll the TCP port with a plain connect.
 zk_up() { (exec 3<>"/dev/tcp/localhost/$ZK_PORT") 2>/dev/null; }
 if ! zk_up; then
     start_one zookeeper 1G StartZookeeper -zkPort "$ZK_PORT" -dataDir "$PINOT_WORK/zk"
@@ -33,17 +58,18 @@ if ! zk_up; then
         zk_up && break
         sleep 1
     done
+    zk_up || { echo "zookeeper did not come up on :$ZK_PORT" >&2; dump_logs zookeeper; exit 1; }
 fi
 
-start_one controller "$CONTROLLER_XMX" StartController -zkAddress "localhost:$ZK_PORT" \
+start_one controller "$CONTROLLER_XMX" StartController -zkAddress "$ZK_ADDRESS" \
     -clusterName "$PINOT_CLUSTER" -controllerPort "$CONTROLLER_PORT" -dataDir "$PINOT_WORK/controller"
 wait_port "$CONTROLLER/health" controller 180
 
-start_one broker "$BROKER_XMX" StartBroker -zkAddress "localhost:$ZK_PORT" \
+start_one broker "$BROKER_XMX" StartBroker -zkAddress "$ZK_ADDRESS" \
     -clusterName "$PINOT_CLUSTER" -brokerPort "$BROKER_PORT"
 wait_port "$BROKER/health" broker 180
 
-start_one server "$SERVER_XMX" StartServer -zkAddress "localhost:$ZK_PORT" \
+start_one server "$SERVER_XMX" StartServer -zkAddress "$ZK_ADDRESS" \
     -clusterName "$PINOT_CLUSTER" -serverPort "$SERVER_PORT" -serverAdminPort "$SERVER_ADMIN_PORT" \
     -dataDir "$PINOT_WORK/server/data" -segmentDir "$PINOT_WORK/server/segment"
 wait_port "http://localhost:${SERVER_ADMIN_PORT}/health" server 180

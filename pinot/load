@@ -40,13 +40,29 @@ echo "==> ingestion job (build parallelism $JOBPAR)"
 job="$PINOT_WORK/job.yaml"
 sed -e "s|INPUT_DIR|${SHARDS}|" \
     -e "s|OUTPUT_DIR|${SEGOUT}|" \
-    -e "s|CONTROLLER_URI|${CONTROLLER}|g" \
+    -e "s|CONTROLLER_URI|${CONTROLLER_INTERNAL}|g" \
     -e "s|PARALLELISM|${JOBPAR}|g" conf/job.yaml > "$job"
 # Keep the whole job log: a build failure's cause is in the stack trace, and
 # piping this to `tail` once cost an hour of diagnosis at 1B scale.
 ingest_log="$PINOT_WORK/ingestion.log"
-if ! JAVA_OPTS="-Xms4G -Xmx${INGEST_XMX:-32G} -Djava.io.tmpdir=${PINOT_TMPDIR} -Dlog4j2.configurationFile=${PINOT_DIST}/conf/log4j2.xml" \
-    "$ADMIN" LaunchDataIngestionJob -jobSpecFile "$job" > "$ingest_log" 2>&1; then
+# A throwaway container (or a plain JVM under the native backend): the job
+# builds every segment and pushes it to the controller, then exits.
+run_ingestion_job() {
+    if [[ "$PINOT_BACKEND" == docker ]]; then
+        local net=(--network host)
+        [[ "$PINOT_DOCKER_NET" == host ]] || net=(--network "$PINOT_NETWORK")
+        local ident=()
+        while IFS= read -r a; do ident+=("$a"); done < <(pinot_docker_identity)
+        docker run --rm "${net[@]}" "${ident[@]}" \
+            -e "LOG_ROOT=${PINOT_WORK}/logs" -e PINOT_COMPONENT=ingestion \
+            -e JAVA_OPTS="$(pinot_java_opts "$INGEST_XMX")" \
+            "$PINOT_IMAGE" LaunchDataIngestionJob -jobSpecFile "$job"
+    else
+        JAVA_OPTS="$(pinot_java_opts "$INGEST_XMX")" \
+            "$ADMIN" LaunchDataIngestionJob -jobSpecFile "$job"
+    fi
+}
+if ! run_ingestion_job > "$ingest_log" 2>&1; then
     echo "ingestion job FAILED; cause follows (full log: $ingest_log)" >&2
     grep -E "Exception|Caused by|Error" "$ingest_log" | head -20 >&2
     exit 1

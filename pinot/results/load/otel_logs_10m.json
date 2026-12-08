@@ -1,0 +1,11 @@
+{
+  "engine": "Pinot",
+  "dataset": "otel_logs_10m",
+  "build": "",
+  "engine_version": "1.7.0-SNAPSHOT-8e04f6e4608d0c55c2a2547f21775d38efe74219",
+  "load_time": 119.836,
+  "data_size": 1046257664,
+  "os": "Darwin 24.6.0",
+  "date": "2026-12-08",
+  "loaded_by": "queries.sql"
+}
