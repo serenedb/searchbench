@@ -1,6 +1,6 @@
 # VictoriaLogs adapter
 
-[VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) v1.52.0 — a Go log
+[VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) v1.55.0 — a Go log
 database from the VictoriaMetrics team, queried with LogsQL over HTTP.
 
 ```
@@ -164,7 +164,7 @@ streaming form: byte-identical output, and 0.04–0.68s at 1B.
 | var | default | meaning |
 |---|---|---|
 | `VL_PORT` | `9428` | HTTP listen port |
-| `VL_IMAGE` | `victoriametrics/victoria-logs:v1.52.0` | pinned image |
+| `VL_IMAGE` | `victoriametrics/victoria-logs:v1.55.0` | pinned image |
 | `VL_CONTAINER` | `searchbench-vl` | container name |
 | `VL_DATA_DIR` | `./vl-data` | `-storageDataPath` bind mount |
 | `VL_RETENTION` | `10y` | `-retentionPeriod`; must cover the corpus |
