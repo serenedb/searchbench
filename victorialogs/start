@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 : "${VL_PORT:=9428}"
 : "${VL_DATA_DIR:=${PWD}/vl-data}"
-: "${VL_IMAGE:=victoriametrics/victoria-logs:v1.52.0}"
+: "${VL_IMAGE:=victoriametrics/victoria-logs:v1.55.0}"
 : "${VL_CONTAINER:=searchbench-vl}"
 # The corpus is timestamped 2025-09-23. VictoriaLogs DROPS entries older than
 # -retentionPeriod (default 7d) at ingest time -- silently, apart from a warn

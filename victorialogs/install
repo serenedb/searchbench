@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 : "${VL_DATA_DIR:=${PWD}/vl-data}"
-: "${VL_IMAGE:=victoriametrics/victoria-logs:v1.52.0}"
+: "${VL_IMAGE:=victoriametrics/victoria-logs:v1.55.0}"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
