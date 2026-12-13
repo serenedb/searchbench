@@ -2,11 +2,14 @@
 """Object-store requests and traffic of one run, from the store's own request
 log, split into the run's windows (lib/windows.py).
 
-  account.py [--gcs] <timeline.jsonl> <log dir> <bucket> [<archive.jsonl.gz>]
+  account.py [--gcs] <timeline.jsonl> <log dir> <bucket> <prefix> [<archive.jsonl.gz>]
 
 The log is MinIO's audit log (audit-<day>.jsonl), or with --gcs Cloud Storage's
 usage logs (the CSV objects of the bucket's log bucket), which have no ranges
-and no time to first byte: those stay null. A request belongs to the window it
+and no time to first byte: those stay null. A request is the run's when it names
+the bucket and an object or a listing at or under the prefix, a listing of a
+folder above it, or no object at all: another run's prefix in the same bucket
+stays out. A request belongs to the window it
 started in. Anything outside the windows is `between`. Requests of the driver
 itself (user agent searchbench-driver) are left out of the windows and counted
 apart. Per window: requests by cost class and by operation, bytes to and from
@@ -146,6 +149,7 @@ def minio_request(line):
             'api': api.get('name', '?'), 'rx': int(api.get('rx', 0)), 'tx': int(api.get('tx', 0)),
             'status': int(api.get('statusCode', 0)), 'ttr': ttr,
             'ttfb': nanos(api.get('timeToFirstByteInNS')), 'object': api.get('object') or '',
+            'prefix': (e.get('requestQuery') or {}).get('prefix') or '',
             'ranged': 'Range' in (e.get('requestHeader') or {}), 'agent': e.get('userAgent') or ''}
 
 
@@ -188,7 +192,8 @@ def gcs_request(row):
             'api': gcs_api(row.get('cs_method', '?'), obj, params),
             'rx': int(row.get('cs_bytes') or 0), 'tx': int(row.get('sc_bytes') or 0),
             'status': int(row.get('sc_status') or 0), 'ttr': took * 1000, 'ttfb': None,
-            'object': obj, 'ranged': None, 'agent': row.get('cs_user_agent') or ''}
+            'object': obj, 'prefix': (params.get('prefix') or [''])[0],
+            'ranged': None, 'agent': row.get('cs_user_agent') or ''}
 
 
 def gcs_source(log_dir, run0, run1):
@@ -198,7 +203,12 @@ def gcs_source(log_dir, run0, run1):
                 yield (json.dumps(row, separators=(',', ':')) + '\n').encode(), gcs_request(row)
 
 
-def main(timeline, log_dir, bucket, archive=None, source=minio_source):
+def ours(key, prefix):
+    return not key or key == prefix or key.startswith(prefix + '/') or prefix.startswith(key)
+
+
+def main(timeline, log_dir, bucket, prefix, archive=None, source=minio_source):
+    prefix = prefix.rstrip('/')
     events = read_events(timeline)
     run0 = next(e['t'] for e in events if e['ev'] == 'run_start')
     run1 = next(e['t'] for e in events if e['ev'] == 'run_end')
@@ -215,7 +225,7 @@ def main(timeline, log_dir, bucket, archive=None, source=minio_source):
             continue
         entries += 1
         logged[r['api'].lower()] = logged.get(r['api'].lower(), 0) + 1
-        if r['bucket'] != bucket:
+        if r['bucket'] != bucket or not ours(r['object'] or r['prefix'], prefix):
             continue
         if sink:
             sink.write(line)
@@ -251,6 +261,6 @@ if __name__ == '__main__':
     src = minio_source
     if args and args[0] == '--gcs':
         args, src = args[1:], gcs_source
-    if len(args) not in (3, 4):
+    if len(args) not in (4, 5):
         sys.exit(__doc__)
     main(*args, source=src)

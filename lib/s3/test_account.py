@@ -20,7 +20,7 @@ def stamp(t):
 
 
 def entry(t, name, bucket='bench', agent='engine', trigger='incoming', rx=0, tx=0, status=200,
-          took=None, first=None, obj=None, ranged=False):
+          took=None, first=None, obj=None, ranged=False, query=None):
     api = {'name': name, 'bucket': bucket, 'rx': rx, 'tx': tx, 'statusCode': status}
     if took is not None:
         api['timeToResponseInNS'] = str(round(took * 1e9))
@@ -29,7 +29,7 @@ def entry(t, name, bucket='bench', agent='engine', trigger='incoming', rx=0, tx=
     if obj is not None:
         api['object'] = obj
     return {'time': stamp(T0 + t), 'trigger': trigger, 'userAgent': agent, 'api': api,
-            'requestHeader': {'Range': 'bytes=0-9'} if ranged else {}}
+            'requestHeader': {'Range': 'bytes=0-9'} if ranged else {}, 'requestQuery': query or {}}
 
 
 class AccountTest(unittest.TestCase):
@@ -42,7 +42,7 @@ class AccountTest(unittest.TestCase):
             for e in entries:
                 with open(os.path.join(d, f"audit-{e['time'][:10].replace('-', '')}.jsonl"), 'a') as f:
                     f.write(json.dumps(e) + '\n')
-            args = [sys.executable, ACCOUNT, timeline, d, 'bench']
+            args = [sys.executable, ACCOUNT, timeline, d, 'bench', 'k']
             if archive:
                 args.append(os.path.join(d, 'audit.jsonl.gz'))
             out = subprocess.run(args, check=True, capture_output=True, text=True).stdout
@@ -101,6 +101,21 @@ class AccountTest(unittest.TestCase):
         self.assertEqual((r['settle']['requests']['put'], r['settle']['bytes_in']), (1, 5))
         self.assertEqual(r['between']['requests']['put'], 0)
 
+    def test_another_prefix_in_the_bucket_is_another_runs(self):
+        events = [(0, 'run_start'), (1, 'load_start'), (10, 'load_end'), (11, 'run_end')]
+        entries = [
+            entry(2, 'PutObject', obj='k/a'), entry(2, 'PutObject', obj='k/'), entry(2, 'HeadObject', obj='k'),
+            entry(3, 'ListObjectsV2', query={'list-type': '2', 'prefix': 'k/'}),
+            entry(3, 'ListObjectsV2', query={'list-type': '2', 'prefix': ''}),
+            entry(3, 'HeadBucket'),
+            entry(4, 'PutObject', obj='kk/a'), entry(4, 'GetObject', obj='j/k/a'),
+            entry(5, 'ListObjectsV2', query={'list-type': '2', 'prefix': 'kk/'}),
+        ]
+        r = self.run_account(events, entries, archive=True)
+        self.assertEqual(r['load']['by_api'], {'PutObject': 2, 'HeadObject': 1, 'ListObjectsV2': 2, 'HeadBucket': 1})
+        self.assertEqual(len(self.archived), 6)
+        self.assertEqual(r['audit_entries'], 9, 'the store logged them all: the unlogged check counts every one')
+
     def test_a_run_over_several_days_reads_every_day_of_the_log(self):
         day = 86400
         events = [(0, 'run_start'), (1, 'load_start'), (2 * day, 'load_end'), (2 * day + 1, 'run_end')]
@@ -113,11 +128,11 @@ class AccountTest(unittest.TestCase):
                   (4, 'try_start', {'q': 1, 'i': 1}), (10, 'try_end', {'q': 1, 'i': 1}),
                   (11, 'final_stop_start'), (12, 'final_stopped'), (13, 'run_end')]
         entries = [
-            entry(5, 'GetObject', tx=10, took=0.5, first=0.1, obj='a', ranged=True),
-            entry(5.2, 'GetObject', tx=20, took=0.4, first=0.2, obj='a', ranged=True),
-            entry(5.1, 'GetObject', tx=30, took=0.3, first=0.3, obj='b'),
-            entry(6.5, 'HeadObject', status=404, took=0.01, obj='c'),
-            entry(10.5, 'GetObject', tx=40, took=1.0, first=0.9, obj='d'),
+            entry(5, 'GetObject', tx=10, took=0.5, first=0.1, obj='k/a', ranged=True),
+            entry(5.2, 'GetObject', tx=20, took=0.4, first=0.2, obj='k/a', ranged=True),
+            entry(5.1, 'GetObject', tx=30, took=0.3, first=0.3, obj='k/b'),
+            entry(6.5, 'HeadObject', status=404, took=0.01, obj='k/c'),
+            entry(10.5, 'GetObject', tx=40, took=1.0, first=0.9, obj='k/d'),
             entry(12.5, 'ListObjectsV2', agent='searchbench-driver'),
             entry(5, 'GetObject', bucket='other'),
         ]
@@ -157,6 +172,8 @@ class AccountTest(unittest.TestCase):
             row(6, 'HEAD', '/bench/k/c', status=404, took=0.01, obj='k/c'),
             row(12, 'GET', '/bench?list-type=2&prefix=k%2F', agent='searchbench-driver'),
             row(5, 'GET', '/other/x', bucket='other', obj='x'),
+            row(5, 'GET', '/bench/j/x', tx=7, obj='j/x'),
+            row(5, 'GET', '/bench?list-type=2&prefix=j%2F'),
         ]
         with tempfile.TemporaryDirectory() as d:
             timeline = os.path.join(d, 'timeline.jsonl')
@@ -167,7 +184,7 @@ class AccountTest(unittest.TestCase):
                 w = csv.writer(f, quoting=csv.QUOTE_ALL)
                 w.writerow(header)
                 w.writerows(rows)
-            r = json.loads(subprocess.run([sys.executable, ACCOUNT, '--gcs', timeline, d, 'bench'],
+            r = json.loads(subprocess.run([sys.executable, ACCOUNT, '--gcs', timeline, d, 'bench', 'k/'],
                                           check=True, capture_output=True, text=True).stdout)
         self.assertEqual(r['load']['by_api'], {'PutObjectPart': 1, 'NewMultipartUpload': 1})
         self.assertEqual((r['load']['requests']['put'], r['load']['requests']['post'], r['load']['bytes_in']),
@@ -177,7 +194,7 @@ class AccountTest(unittest.TestCase):
         self.assertEqual((t['bytes_out'], t['errors'], t['status'], t['objects']), (50, 1, {'404': 1}, 2))
         self.assertEqual((t['ranged'], t['ttfb_ms']), (None, None))
         self.assertEqual(t['ttr_ms'], {'p50': 500.0, 'p99': 500.0, 'max': 500.0, 'sum': 510.0})
-        self.assertEqual((r['driver_requests'], r['audit_entries']), (1, 6))
+        self.assertEqual((r['driver_requests'], r['audit_entries']), (1, 8))
 
 
 if __name__ == '__main__':

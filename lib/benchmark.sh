@@ -586,7 +586,7 @@ s3_account() {
     local out served logged api1
     if ! "${LIB_DIR}/s3/minio" drain \
         || ! out=$("$SEARCHBENCH_PYTHON" "${LIB_DIR}/s3/account.py" "$TIMELINE" "$SEARCHBENCH_S3_AUDIT_DIR" \
-                   "$SEARCHBENCH_S3_BUCKET" "${SEARCHBENCH_RESULTS%.json}.s3-audit.jsonl.gz") \
+                   "$SEARCHBENCH_S3_BUCKET" "$SEARCHBENCH_S3_PREFIX" "${SEARCHBENCH_RESULTS%.json}.s3-audit.jsonl.gz") \
         || ! api1=$("${LIB_DIR}/s3/minio" requests-by-api); then
         warn "the store's log could not be split into windows: this run's request counts stay empty"
         return 0
