@@ -15,7 +15,7 @@ import { QueryPanel } from '../../widgets/query-panel/QueryPanel';
 import { queryPanelData } from '../../widgets/query-panel/queryPanelData';
 import { CategoriesPanel } from '../../widgets/categories-panel/CategoriesPanel';
 import { ChartsPanel } from '../../widgets/charts';
-import { ConfigPanel } from '../../widgets/config-panel/ConfigPanel';
+import { ConfigPanel, STORAGE_VIEWS } from '../../widgets/config-panel/ConfigPanel';
 import { DatasetPanel } from '../../widgets/dataset-panel/DatasetPanel';
 import { BenchHeader } from '../../widgets/header/BenchHeader';
 import { ParticipantsPanel } from '../../widgets/participants-panel/ParticipantsPanel';
@@ -91,7 +91,8 @@ export function BenchPage() {
   const qp = queryPanelData(ds, engines, state);
   const dp = detailPanelData(ds, engines, state);
   // `max` drops the empty panel only: a click on a cell still shows what it opened.
-  const showQueryPanel = !isPanelHidden(state, 'query') && (!state.max || qp !== null || dp !== null);
+  const showQueryPanel =
+    engines.length > 0 && !isPanelHidden(state, 'query') && (!state.max || qp !== null || dp !== null);
   const counted = engines.some((e) => !!e.s3?.length || !!e.s3_load);
 
   return (
@@ -146,7 +147,17 @@ export function BenchPage() {
             minHeight: 0,
           }}
         >
-          {state.tab === 'table' ? (
+          {/* Only a storage with no rows in the dataset leaves no engine on
+              screen: the participants panel always keeps one shown. */}
+          {engines.length === 0 ? (
+            <div
+              data-empty="storage"
+              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mut)', fontSize: 13 }}
+            >
+              No {STORAGE_VIEWS.find((o) => o.v === state.storage)?.label ?? state.storage} results for {ds}: pick
+              another storage or dataset.
+            </div>
+          ) : state.tab === 'table' ? (
             <ResultsTable ds={ds} engines={engines} ids={ids} state={state} dispatch={dispatch} />
           ) : (
             <ChartsPanel ds={ds} engines={engines} ids={ids} state={state} dispatch={dispatch} />

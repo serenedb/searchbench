@@ -68,6 +68,7 @@ const ROWS = [
     data_size: 10 * MiB, object_size: 3 * GiB, object_count: 30, result: [[0.5, 0.3, 0.3], [0.9, 180, 180]],
     start_time: [2, 4], query_timeout: 180, cold_timeout: 180,
   },
+  { ...base, dataset: 'otel_logs_100k', system: 'Alpha', storage: 'local', result: [[0.01, 0.01, 0.01], [0.02, 0.01, 0.01]] },
 ];
 
 const stub = (name) => fileURLToPath(new URL(`./support/${name}`, import.meta.url));
@@ -243,6 +244,15 @@ test('storage views, measures, prices and the query breakdown render from their 
   await pick('storage', 's3-local');
   await page.locator('[data-act="qtask"][data-task="top_k"]').click();
   await page.getByText('Every requests value of the selected engines is 0.').waitFor();
+
+  await pick('storage', 's3-remote');
+  await page.locator('[data-act="dataset"][data-name="otel_logs_100k"]').click();
+  assert.equal(await page.locator('[data-empty="storage"]').innerText(),
+    'No S3 remote results for otel_logs_100k: pick another storage or dataset.');
+  assert.equal(await page.locator('.legend').count(), 0, 'no table, legend or query panel around nothing');
+  await pick('storage', 'local');
+  await pick('tab', 'table');
+  assert.deepEqual(await columns(), ['Alpha']);
   assert.deepEqual(errors, []);
   await context.close();
 });

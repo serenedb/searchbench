@@ -42,7 +42,7 @@ const RUN: readonly SegOption<Metric>[] = [
   { label: 'Cold', v: 'cold' },
   { label: 'Hot', v: 'hot' },
 ];
-const STORAGE: readonly SegOption<StorageView>[] = [
+export const STORAGE_VIEWS: readonly SegOption<StorageView>[] = [
   { label: 'Local', v: 'local', title: 'engines on their own disk' },
   { label: 'S3 local', v: 's3-local', title: "engines on the benchmark box's MinIO" },
   { label: 'S3 remote', v: 's3-remote', title: 'engines on a cloud bucket' },
@@ -94,7 +94,7 @@ export function ConfigPanel({
   const isCharts = state.tab === 'charts';
 
   const present = new Set(rowsFor(ds).map(storageOf));
-  const storage = STORAGE.map((o) =>
+  const storage = STORAGE_VIEWS.map((o) =>
     o.v === 'all' || o.v === state.storage || present.has(o.v)
       ? o
       : { ...o, disabled: true, title: `no ${o.label} results for this dataset` },
