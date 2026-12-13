@@ -7,6 +7,8 @@
   "tags": ["C++","SereneDB","Postgres-wire","DuckDB-engine"],
   "load_time": 3033.785,
   "data_size": 1205008745517,
+  "query_timeout": 60,
+  "cold_timeout": 180,
   "result": [
         [0.233,0.027,0.025],
         [0.046,0.005,0.005],

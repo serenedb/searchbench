@@ -25,7 +25,7 @@
 import { rowsFor, tagsForQuery } from '../../entities/results';
 import { fmtRatio, fmtSec } from '../../shared/lib/format';
 import {
-  TIMEOUT_CAP,
+  capOf,
   fastestForQuery,
   isTimeout,
   metricValue,
@@ -79,12 +79,17 @@ export function queryPanelData(
   }`;
   const cold = typeof arr[0] === 'number' ? fmtSec(arr[0]) + ' s' : '—';
   const runs = arr
-    .map((x) => (typeof x !== 'number' ? 'null' : (isTimeout(x) ? '💀' : '') + fmtSec(x)))
+    .map((x, i) =>
+      typeof x !== 'number'
+        ? 'null'
+        : (isTimeout(x, capOf(r, i === 0 ? 'cold' : 'hot')) ? '💀' : '') + fmtSec(x),
+    )
     .join(', ');
+  const cap = capOf(r, opts.metric);
   const meta =
-    `${opts.metric} ${v == null ? '—' : (isTimeout(v) ? '💀 ' : '') + fmtSec(v) + ' s'}` +
-    (isTimeout(v)
-      ? ` (timed out — killed at the ${TIMEOUT_CAP}s cap)`
+    `${opts.metric} ${v == null ? '—' : (isTimeout(v, cap) ? '💀 ' : '') + fmtSec(v) + ' s'}` +
+    (isTimeout(v, cap)
+      ? ` (timed out — killed at the ${cap}s cap)`
       : rt != null
         ? ` (${fmtRatio(rt)} vs fastest)`
         : '') +

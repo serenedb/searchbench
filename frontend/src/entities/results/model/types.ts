@@ -29,6 +29,11 @@ export interface RawEngineRow {
   load_time: number;
   /** Bytes on disk, data + index. */
   data_size: number;
+  /** Per-try cap of the warm tries the run used, seconds; 0 = uncapped.
+      Absent in files written before the driver recorded it: 60. */
+  query_timeout?: number;
+  /** Cap of the cold (first) try, seconds; absent: the warm cap. */
+  cold_timeout?: number;
   /** `result[qi] = [cold, hot, hot]`, seconds. */
   result: (number | null)[][];
   query_tags?: QueryTag[];

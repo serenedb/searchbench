@@ -15,6 +15,8 @@ export interface BenchRow {
   tags?: string[];
   load_time?: number;
   data_size?: number;
+  query_timeout?: number;
+  cold_timeout?: number;
 }
 
 /**

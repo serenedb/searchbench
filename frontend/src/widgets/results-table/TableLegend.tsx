@@ -6,8 +6,8 @@
 
    The swatch colours are computed, not written down: `ratioBg(2)` here is the
    same call the cell makes, so the legend cannot drift from the scale. The
-   timeout swatch is the literal `#000` the cell uses, and the cap in its label
-   is `TIMEOUT_CAP`, the same constant `isTimeout` compares against.
+   timeout swatch is the literal `#000` the cell uses; its label names no cap,
+   since each run records its own and a cell's tooltip states it.
 
    The repeated `display:inline-flex;align-items:center;gap:4px` was written out
    five times in the template literal; here it is one object used five times,
@@ -15,7 +15,6 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { ratioBg } from '../../shared/lib/format';
-import { TIMEOUT_CAP } from '../../shared/lib/metrics';
 import { DEFAULT_SORT_ROW, type Metric, type ValueMode } from '../../shared/model';
 
 export interface TableLegendProps {
@@ -63,7 +62,7 @@ export function TableLegend({ metric, valueMode, sortRow }: TableLegendProps): R
         10×+
       </span>
       <span style={item}>
-        <span className="sw" style={{ background: '#000' }} />💀 timed out ({TIMEOUT_CAP}s cap)
+        <span className="sw" style={{ background: '#000' }} />💀 timed out (killed at its run's cap)
       </span>
       <span>
         {metric} run · {unit} · {order}click a cell for its query · click a row label or engine
