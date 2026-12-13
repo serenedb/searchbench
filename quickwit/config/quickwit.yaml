@@ -33,3 +33,13 @@ searcher:
   # That inflated the whole suite by 10.2x (4.09s -> 0.40s). Disabled so the
   # benchmark measures query execution, like the engines that have no such cache.
   partial_request_cache_capacity: 0
+  # The predicate cache (default 256M, in 0.9.0 too) keeps per split the matches
+  # of regex subqueries and the terms a split lacks, and reuses them when the
+  # query runs again, so the hot tries would measure the cache. Off, like the
+  # query cache of Elasticsearch and OpenSearch (index.queries.cache.enabled:
+  # false in their index_mapping.json).
+  predicate_cache_capacity: 0
+  # ./start sets QW_SEARCH_TIMEOUT_SECS to the driver's per-try cap; 30 s is
+  # Quickwit's default.
+  request_timeout_secs: ${QW_SEARCH_TIMEOUT_SECS:-30}
+  leaf_request_timeout_secs: ${QW_SEARCH_TIMEOUT_SECS:-30}

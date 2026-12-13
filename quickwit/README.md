@@ -1,6 +1,6 @@
 # Quickwit adapter
 
-[Quickwit](https://quickwit.io) 0.9.0, queried through its
+[Quickwit](https://quickwit.io) 0.9.3, queried through its
 **Elasticsearch-compatible API** at `/api/v1/_elastic`.
 
 ```
@@ -290,6 +290,16 @@ default. Quickwit needs no such tuning.
   consecutive polls — two equal readings are not enough, because a commit
   landing between polls produces a false plateau that reported 858,000 of
   1,000,000 as "settled".
+- **The load does not wait for merges**, like every other engine's: it ends
+  once every document is searchable, and merges still pending run during the
+  queries.
+- **Searches run to the driver's cap.** Quickwit cancels a search after 30 s
+  (`request_timeout_secs`, `leaf_request_timeout_secs`); `./start` sets both to
+  the driver's per-try cap, as every other engine gets that long.
+- **The predicate cache is off** (`predicate_cache_capacity: 0`). It keeps the
+  matches of regex subqueries and the terms a split lacks, and reuses them when
+  the same query runs again, like the query cache Elasticsearch and OpenSearch
+  run with off.
 - **`--ulimit nofile=65535`** is set from the outset, after the typesense
   adapter lost 7.5 hours to descriptor exhaustion presenting as a hang.
 
@@ -298,7 +308,8 @@ default. Quickwit needs no such tuning.
 | var | default | meaning |
 |---|---|---|
 | `QW_PORT` | `7280` | HTTP port |
-| `QW_IMAGE` | `quickwit/quickwit:0.9.0` | pinned image |
+| `QW_IMAGE` | `quickwit/quickwit:0.9.3` | pinned image |
 | `QW_CONTAINER` | `searchbench-quickwit` | container name |
 | `QW_DATA_DIR` | `./qw-data` | data path (gitignored) |
 | `QW_INDEX` | `otel_logs` | index id |
+| `QW_SEARCH_TIMEOUT_SECS` | the larger of `SEARCHBENCH_QUERY_TIMEOUT` (60) and `SEARCHBENCH_COLD_TIMEOUT` | search and leaf timeouts |
