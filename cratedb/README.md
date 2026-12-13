@@ -5,8 +5,8 @@ It reaches the corpus through SQL with a `FULLTEXT` index on `body`, so the
 workload runs as ordinary SQL — including the joins, which it supports natively
 (unlike OpenSearch, whose nine join queries are `NULL`).
 
-Runs `crate:6.4.1` (**Lucene 10.4.0** — the same generation as Elasticsearch 9.5
-and OpenSearch 3.8, so the comparison isn't across Lucene versions). Needs
+Runs `crate:6.5.2` (**Lucene 10.5.2** — the same generation as Elasticsearch 9.5
+and OpenSearch 3.10, so the comparison isn't across Lucene versions). Needs
 `docker`, `curl`, `jq`, and a `python3` with `requests`.
 
 ## Run
@@ -27,7 +27,7 @@ SEARCHBENCH_DATA_DIR=/path/to/data ./benchmark.sh --index
 | `CRATE_HTTP_PORT` | `4200` | HTTP endpoint |
 | `CRATE_HEAP` | `30g` | JVM heap (shared `SEARCHBENCH_HEAP` keeps engines equal) |
 | `CRATE_DATA_DIR` | `${PWD}/crate_data` | data dir |
-| `CRATE_IMAGE` | `crate:6.4.1` | image |
+| `CRATE_IMAGE` | `crate:6.5.2` | image |
 | `CRATE_CONTAINER` | `searchbench-cratedb` | container |
 | `WORKERS` | `8` | concurrent bulk-insert workers during load |
 
