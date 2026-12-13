@@ -24,6 +24,10 @@ identity-mounted read-only so `create.sql`'s `read_parquet` resolves inside it.
 
 ## Version history
 
+Measured on `otel_logs_100m` (100M rows). The load records of every scale are
+in [`results/load/`](results/load): on 26.09.1, `otel_logs_1b` takes 9x the
+load time and 10x the size on disk, `otel_logs_10b` 88x and 100x.
+
 | version | measured | 92/92 hot | load | on disk |
 |---|---|---:|---:|---:|
 | 26.07.5 | 2026-07-29 | 3.26s | 49.8s | 11.23G |
