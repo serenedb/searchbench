@@ -1,0 +1,100 @@
+{
+  "engine": "ClickHouse",
+  "dataset": "otel_logs_100m",
+  "build": "",
+  "storage": "s3-local",
+  "engine_version": "26.11.13.2",
+  "load_time": 40.664,
+  "settle_time": 533.954,
+  "data_size": 227819520,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-08",
+  "loaded_by": "queries.sql",
+  "s3_provider": "minio",
+  "object_size": 5643828259,
+  "object_count": 15911,
+  "s3_load": {
+    "requests": {
+      "get": 7321,
+      "put": 23117,
+      "post": 22,
+      "delete": 2,
+      "list": 0,
+      "head": 0,
+      "other": 0
+    },
+    "by_api": {
+      "PutObject": 23117,
+      "GetObject": 7321,
+      "DeleteObject": 2,
+      "DeleteMultipleObjects": 22
+    },
+    "bytes_in": 8182780637,
+    "bytes_out": 3353442975,
+    "errors": 0,
+    "status": {},
+    "objects": 23137,
+    "ranged": 7320,
+    "ttr_ms": {
+      "p50": 13.394,
+      "p99": 126.768,
+      "max": 322.411,
+      "sum": 652030.144
+    },
+    "ttfb_ms": {
+      "p50": 13.344,
+      "p99": 126.737,
+      "max": 322.381
+    },
+    "peak_inflight": 106
+  },
+  "s3_settle": {
+    "requests": {
+      "get": 0,
+      "put": 107,
+      "post": 73,
+      "delete": 0,
+      "list": 0,
+      "head": 0,
+      "other": 0
+    },
+    "by_api": {
+      "PutObject": 107,
+      "DeleteMultipleObjects": 73
+    },
+    "bytes_in": 130848308,
+    "bytes_out": 8468,
+    "errors": 0,
+    "status": {},
+    "objects": 180,
+    "ranged": 0,
+    "ttr_ms": {
+      "p50": 4.749,
+      "p99": 72.714,
+      "max": 72.926,
+      "sum": 3038.518
+    },
+    "ttfb_ms": {
+      "p50": 4.73,
+      "p99": 72.687,
+      "max": 72.899
+    },
+    "peak_inflight": 16
+  },
+  "resources_load": {
+    "cpu_ms": 1083275.516,
+    "read_bytes": 7868919808,
+    "write_bytes": 512065536,
+    "read_ios": 32948,
+    "write_ios": 25526
+  },
+  "resources_settle": {
+    "cpu_ms": 153427.597,
+    "read_bytes": 3928064,
+    "write_bytes": 227180544,
+    "read_ios": 47,
+    "write_ios": 33807
+  },
+  "load_mem_peak": 42856488960
+}

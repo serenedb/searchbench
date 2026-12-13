@@ -1,0 +1,86 @@
+{
+  "engine": "OpenSearch",
+  "dataset": "otel_logs_1b",
+  "build": "",
+  "storage": "s3-local",
+  "engine_version": "3.10.1",
+  "load_time": 13241.564,
+  "settle_time": null,
+  "data_size": 6456602624,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-08",
+  "loaded_by": "queries.dsl",
+  "s3_provider": "minio",
+  "object_size": 130749027670,
+  "object_count": 345,
+  "s3_load": {
+    "requests": {
+      "get": 971,
+      "put": 1523,
+      "post": 333,
+      "delete": 0,
+      "list": 6,
+      "head": 2,
+      "other": 0
+    },
+    "by_api": {
+      "PutObject": 181,
+      "GetObject": 971,
+      "ListObjectsV2": 6,
+      "DeleteMultipleObjects": 1,
+      "NewMultipartUpload": 166,
+      "PutObjectPart": 1342,
+      "CompleteMultipartUpload": 166,
+      "HeadObject": 2
+    },
+    "bytes_in": 130839107905,
+    "bytes_out": 6455168376,
+    "errors": 0,
+    "status": {},
+    "objects": 347,
+    "ranged": 966,
+    "ttr_ms": {
+      "p50": 31.502,
+      "p99": 12925.715,
+      "max": 13021.666,
+      "sum": 15214387.903
+    },
+    "ttfb_ms": {
+      "p50": 8.906,
+      "p99": 12925.675,
+      "max": 13021.618
+    },
+    "peak_inflight": 6
+  },
+  "s3_settle": {
+    "requests": {
+      "get": 0,
+      "put": 0,
+      "post": 0,
+      "delete": 0,
+      "list": 0,
+      "head": 0,
+      "other": 0
+    },
+    "by_api": {},
+    "bytes_in": 0,
+    "bytes_out": 0,
+    "errors": 0,
+    "status": {},
+    "objects": 0,
+    "ranged": 0,
+    "ttr_ms": null,
+    "ttfb_ms": null,
+    "peak_inflight": 0
+  },
+  "resources_load": {
+    "cpu_ms": 144264495.659,
+    "read_bytes": 260142329856,
+    "write_bytes": 2040060301312,
+    "read_ios": 2520878,
+    "write_ios": 9074281
+  },
+  "resources_settle": null,
+  "load_mem_peak": 121016807424
+}
