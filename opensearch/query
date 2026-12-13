@@ -26,10 +26,18 @@ body=$(printf '%s\n' "$resp" | sed '$d')
 #   * group_by     -> agg buckets ({key, doc_count})  [size:0 + aggs]
 #   * top_k/recent -> hit _source rows                [size:N, hits]
 #   * count        -> total hit count                 [size:0, no aggs]
-# Top-level buckets only (no nested sub-aggs): multi-key GROUP BY like Q41 reports outer-key buckets only.
+# A two-key GROUP BY (Q67) nests a sub-aggregation: its buckets flatten to
+# "outer|inner" pairs, sorted by count and cut to 20 like the SQL's ORDER BY cnt DESC LIMIT 20.
 jq -c '
   if (.aggregations != null) then
-    (.aggregations | to_entries[] | .value.buckets[]? | {key: (.key_as_string // .key), doc_count})
+    [ .aggregations | to_entries[] | .value.buckets[]? as $b
+      | ([$b | to_entries[] | select((.value | type) == "object" and (.value | has("buckets"))) | .value.buckets[]]) as $sub
+      | if ($sub | length) > 0
+        then $sub[] | {key: "\($b.key_as_string // $b.key)|\(.key_as_string // .key)", doc_count, nested: true}
+        else {key: ($b.key_as_string // $b.key), doc_count: $b.doc_count}
+        end ]
+    | if any(.[]; .nested) then (sort_by(-.doc_count) | .[:20] | map(del(.nested))) else . end
+    | .[]
   elif ((.hits.hits | length) > 0) then
     .hits.hits[]._source
   else
