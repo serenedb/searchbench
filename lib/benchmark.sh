@@ -632,6 +632,23 @@ res_account() {
     fi
 }
 
+# A run that dies after its build loses its queries' accounting, not the build's:
+# the load record still gets the load and settle windows.
+on_exit() {
+    local rc=$?
+    trap - EXIT
+    if (( rc != 0 )) && [[ "$BUILD_RECORDED" == yes ]]; then
+        warn "the run failed after its build: accounting the load and settle into $LOAD_RECORD"
+        local do_index=yes
+        tl run_end
+        if [[ "$SEARCHBENCH_STORAGE" == s3 ]]; then
+            s3_account
+        fi
+        res_account
+    fi
+    exit "$rc"
+}
+
 write_json() {
     local target="$1"
     local rj="${result_json}"$'\n    ]'
@@ -696,7 +713,9 @@ main() {
 
     [[ -f "$SEARCHBENCH_QUERIES" ]] || die "queries file not found: $SEARCHBENCH_QUERIES"
 
-    local S3_LOCAL=no S3_PROVIDER="" s3_served0=0 s3_api0="{}" s3_json="" s3_between_json="" s3_unlogged=0
+    # Global: on_exit reads them after a failure in this body, when its locals are gone.
+    S3_LOCAL=no S3_PROVIDER="" s3_served0=0 s3_api0="{}" BUILD_RECORDED=no
+    local s3_json="" s3_between_json="" s3_unlogged=0
     local s3_unlogged_by_api="{}" res_json="" start_json=""
     mkdir -p "$(dirname "$SEARCHBENCH_RESULTS")"
     TIMELINE="${SEARCHBENCH_RESULTS%.json}.timeline.jsonl"
@@ -711,6 +730,7 @@ main() {
         fi
     fi
     tl run_start
+    trap on_exit EXIT
 
     # ---- load + index build: gated by --index (or SEARCHBENCH_INDEX=1) ---------
     # ON  -> full pipeline: install, (re)start, download, load, measure
@@ -793,6 +813,7 @@ main() {
 
         # This run built the index, so it owns the record.
         write_load_record "$load_secs" "$data_size" "$version" "$os_name" "$date_str"
+        BUILD_RECORDED=yes
     else
         # Query-only: this run built nothing, so it inherits the build's cost from
         # the load record rather than scavenging another variant's results file.
