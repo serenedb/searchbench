@@ -15,8 +15,8 @@ SEARCHBENCH_DATASET=otel_logs_100k \
 | Var | Default | Notes |
 | --- | --- | --- |
 | `MANTICORE_HTTP_PORT` | `9308` | host port mapped to container :9308 |
-| `MANTICORE_IMAGE`     | `manticoresearch/manticore:7.4.6` | |
-| `MANTICORE_DATA_DIR`  | `${PWD}/manticore-data` | bind-mounted to `/var/lib/manticore` |
+| `MANTICORE_IMAGE`     | `manticoresearch/manticore:32.1.3` | |
+| `MANTICORE_DATA_DIR`  | `${PWD}/manticore_data` | bind-mounted to `/var/lib/manticore` |
 | `MANTICORE_CONTAINER` | `searchbench-manticore` | |
 | `MANTICORE_TABLE`     | `otel_logs` | |
 | `SERENED_BIN`         | (required) | parquet reader |
