@@ -5,14 +5,25 @@
 **/.tmp
 
 serenedb/serened_data/
+serenedb/serened_data_s3/
+serenedb/serened_data_s3_remote/
+serenedb/serened_data*.pid
+serenedb/serened_s3.conf
+serenedb/serened_s3_remote.conf
 serenedb/serened.pid
 serenedb/serenedb_metrics.txt
+serenedb/sdb_metrics_s3*.txt
+**/results/*.timeline.jsonl
+**/results/*.s3-audit.jsonl.gz
+**/results/*.partial.json
 
 elastic/es-data/
 elastic/es-data-100m/
 elastic/es-smoke/
 
 opensearch/os-data/
+opensearch/os-data-s3/
+opensearch/os-data-s3-remote/
 opensearch/os-data-100m/
 opensearch/os-data-1b/
 opensearch/os-smoke/
@@ -58,6 +69,12 @@ ydb/ydb-data/
 ydb/stage/
 clickhouse/clickhouse
 clickhouse/clickhouse_data/
+clickhouse/clickhouse_data_s3/
+clickhouse/clickhouse_data_s3_remote/
+clickhouse/clickhouse_data*.pid
+clickhouse/clickhouse_data*.ports.xml
+clickhouse/config_s3.xml
+clickhouse/config_s3_remote.xml
 clickhouse/*.log
 clickhouse/.clickhouse.pid
 manticore/manticore_data/
@@ -66,6 +83,8 @@ manticore/manticore-data/
 node_modules/
 frontend/.build/
 frontend/results.json.??????
+.minio/
+.minio-test-*/
 
 # Pinot adapter: component logs, including log4j2's rotated/compressed ones
 # (**/*.log does not match pinot-all.log.1.gz).
