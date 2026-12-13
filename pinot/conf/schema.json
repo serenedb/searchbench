@@ -7,7 +7,7 @@
     {"name": "SeverityText",       "dataType": "STRING"},
     {"name": "SeverityNumber",     "dataType": "INT"},
     {"name": "ServiceName",        "dataType": "STRING"},
-    {"name": "Body",               "dataType": "STRING"},
+    {"name": "Body",               "dataType": "STRING", "maxLength": 1048576},
     {"name": "ResourceSchemaUrl",  "dataType": "STRING"},
     {"name": "ScopeSchemaUrl",     "dataType": "STRING"},
     {"name": "ScopeName",          "dataType": "STRING"},
