@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
-# Stop the SereneDB container (idempotent). Kept, not removed, so ./start resumes it.
+# Stop serened (idempotent). A container is kept, not removed, so ./start resumes it.
 set -euo pipefail
 cd "$(dirname "$0")"
+source ./_env.sh
 
-: "${SERENED_CONTAINER:=searchbench-serenedb}"
+if [[ -n "$SERENED_BIN" ]]; then
+    [[ -f "$SERENED_PID_FILE" ]] || exit 0
+    pid=$(cat "$SERENED_PID_FILE")
+    kill "$pid" 2>/dev/null || true
+    for _ in $(seq 1 300); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+    done
+    kill -9 "$pid" 2>/dev/null || true
+    rm -f "$SERENED_PID_FILE"
+    exit 0
+fi
 
 if docker inspect "$SERENED_CONTAINER" >/dev/null 2>&1; then
     docker stop --time 60 "$SERENED_CONTAINER" >/dev/null 2>&1 || true

@@ -4,10 +4,7 @@
 # take what's in the parens -- unlike the image tag, that is what actually ran.
 # (`serened --version` is no help: it only prints "serened".)
 set -euo pipefail
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
 # regexp_match, not substring(x from 'pat'): the engine reads that as the
 # positional form and rejects the pattern as an INT64.

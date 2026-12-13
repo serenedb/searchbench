@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# s3 storage, server stopped: empty its cache of object-store data, which a
+# restart keeps, so a cold try reads the store.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
+if [[ "$CH_BACKEND" == docker ]]; then
+    docker run --rm -v "${CH_DATA_DIR}:/d" alpine rm -rf /d/caches
+else
+    rm -rf "${CH_DATA_DIR:?}/caches"
+fi

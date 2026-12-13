@@ -2,9 +2,7 @@
 # Check host prereqs for OpenSearch adapter (docker backend).
 set -euo pipefail
 cd "$(dirname "$0")"
-
-: "${OS_DATA_DIR:=${PWD}/os-data}"
-: "${OS_IMAGE:=opensearchproject/opensearch:3.10.1}"
+source ./_env.sh
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -20,7 +18,19 @@ command -v docker >/dev/null || die "docker not on PATH"
 docker info >/dev/null 2>&1 \
   || die "docker daemon not responding (try: systemctl start docker; or fix permissions)"
 echo "OS backend: docker ($OS_IMAGE)"
-docker pull --quiet "$OS_IMAGE" >/dev/null   # idempotent, cheap once cached
+docker pull --quiet "$OS_UPSTREAM_IMAGE" >/dev/null   # idempotent, cheap once cached
+
+# s3 storage: the official S3 repository plugin on the upstream image, and a
+# fresh node for every load, since the bucket prefix the driver just wiped held
+# the snapshot the old node still serves.
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    docker image inspect "$OS_IMAGE" >/dev/null 2>&1 \
+      || printf 'FROM %s\nRUN bin/opensearch-plugin install --batch repository-s3\n' "$OS_UPSTREAM_IMAGE" \
+           | docker build --quiet --tag "$OS_IMAGE" - >/dev/null
+    docker rm -f "$OS_CONTAINER" >/dev/null 2>&1 || true
+    mkdir -p "$OS_DATA_DIR"
+    docker run --rm -v "${OS_DATA_DIR}:/d" alpine sh -c 'rm -rf /d/..?* /d/.[!.]* /d/*'
+fi
 
 echo "OS_DATA_DIR: $OS_DATA_DIR"
 echo

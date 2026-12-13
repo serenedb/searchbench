@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The docker container the server runs in; nothing with SERENED_BIN.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
+if [[ -z "$SERENED_BIN" ]]; then
+    echo "$SERENED_CONTAINER"
+fi

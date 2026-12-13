@@ -9,13 +9,16 @@
 # The text index is built synchronously as part of each INSERT, so this
 # blocks until the data + index are durable -- which is what the driver
 # times for load_time.
+#
+# s3 storage: the table's parts go to a disk on the bucket prefix the driver gave
+# this engine, read through a local cache of SEARCHBENCH_S3_CACHE_GIB. A dynamic
+# disk in the table's SETTINGS, so neither backend needs a server config for it.
 set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
 
 : "${SEARCHBENCH_DATASET:=otel_logs_1b}"
 : "${SEARCHBENCH_DATA_DIR:?SEARCHBENCH_DATA_DIR must be set to a directory containing part_*.parquet (no default)}"
-: "${CLICKHOUSE_BIN:=./clickhouse}"
-: "${CH_HOST:=127.0.0.1}"
-: "${CH_TCP_PORT:=9000}"
 : "${CH_INDEX_SETTING:=enable_full_text_index=1}"
 : "${CH_LOAD_WORKERS:=}"
 
@@ -23,7 +26,19 @@ export CH_EXEC_STDIN=1
 CH=( "$CLICKHOUSE_BIN" client --host "$CH_HOST" --port "$CH_TCP_PORT" "--$CH_INDEX_SETTING" )
 
 echo "==> creating schema"
-"${CH[@]}" --multiquery < create.sql
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    ddl=$(<create.sql)
+    [[ "$ddl" == *"SETTINGS "*";" ]] || { echo "create.sql must end with the table's SETTINGS clause" >&2; exit 1; }
+    printf "%s, disk = disk(name = 'searchbench_s3_cache', type = cache, path = 's3_cache', max_size = '%sGi',
+        disk = disk(name = 'searchbench_s3', type = s3, endpoint = '%s/%s/%s/', region = '%s',
+                    access_key_id = '%s', secret_access_key = '%s'));\n" \
+        "${ddl%;}" "$SEARCHBENCH_S3_CACHE_GIB" "$SEARCHBENCH_S3_ENDPOINT" "$SEARCHBENCH_S3_BUCKET" \
+        "$SEARCHBENCH_S3_PREFIX" "$SEARCHBENCH_S3_REGION" \
+        "$SEARCHBENCH_S3_ACCESS_KEY_ID" "$SEARCHBENCH_S3_SECRET_ACCESS_KEY" \
+        | "${CH[@]}" --multiquery
+else
+    "${CH[@]}" --multiquery < create.sql
+fi
 
 [[ -d "$SEARCHBENCH_DATA_DIR" ]] || { echo "missing data dir: $SEARCHBENCH_DATA_DIR" >&2; exit 1; }
 shopt -s nullglob
@@ -37,8 +52,6 @@ shopt -u nullglob
 # fails with EPERM. Only the binary backend needs the link. Without it on that
 # path the INSERT matches no files, inserts 0 rows, and reports success -- the
 # queries then run against an empty table.
-: "${CH_DATA_DIR:=${PWD}/clickhouse_data}"
-: "${CH_BACKEND:=docker}"
 if [[ "$CH_BACKEND" != docker ]]; then
     mkdir -p "${CH_DATA_DIR}/user_files"
     ln -sfn "$SEARCHBENCH_DATA_DIR" "${CH_DATA_DIR}/user_files/parquet"

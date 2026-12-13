@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The docker container the server runs in.
+set -euo pipefail
+source "$(dirname "$0")/_env.sh"
+echo "$OS_CONTAINER"

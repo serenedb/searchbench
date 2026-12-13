@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ./load stopped the merges (./start stops them again after every restart): wait
+# until the merges it cancelled are gone and so are the parts the merges during
+# the insert replaced (ClickHouse keeps them old_parts_lifetime, 8 minutes), so
+# the sizes are taken at rest.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
+CH=( "$CLICKHOUSE_BIN" client --host "$CH_HOST" --port "$CH_TCP_PORT" )
+q() { "${CH[@]}" --query "$1"; }
+
+t0=$(date +%s)
+until [[ "$(q "SELECT (SELECT count() FROM system.merges WHERE table = 'otel_logs')
+                    + (SELECT count() FROM system.parts WHERE table = 'otel_logs' AND NOT active)")" == 0 ]]; do
+    sleep 5
+done
+echo "settled: $(q "SELECT count() FROM system.parts WHERE active AND table = 'otel_logs'") parts after $(( $(date +%s) - t0 ))s"

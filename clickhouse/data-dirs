@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The directories holding the server's state: its data directory (parts,
+# metadata, system tables; with s3 storage the disk's metadata and its cache).
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
+echo "$CH_DATA_DIR"

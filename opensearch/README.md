@@ -25,13 +25,28 @@ memlock=-1:-1` automatically.
 
 | Var | Default | Meaning |
 |---|---|---|
-| `OS_PORT` | `9200` | HTTP port |
+| `OS_PORT` | `9200` (s3: `9201`, s3 remote: `9202`; transport `9301` / `9302`) | HTTP port |
 | `OS_HEAP` | `30g` | JVM heap |
-| `OS_DATA_DIR` | `${PWD}/os-data` | data + logs |
-| `OS_IMAGE` | `opensearchproject/opensearch:3.10.1` | image |
-| `OS_CONTAINER` | `searchbench-os` | container |
+| `OS_DATA_DIR` | `${PWD}/os-data` (s3: `os-data-s3`, s3 remote: `os-data-s3-remote`) | data + logs |
+| `OS_UPSTREAM_IMAGE` | `opensearchproject/opensearch:3.10.1` | image |
+| `OS_IMAGE` | the upstream image (s3: `searchbench-opensearch-s3:3.10.1`, which `./install` builds) | image the server runs |
+| `OS_CONTAINER` | `searchbench-os` (s3: `searchbench-os-s3`, s3 remote: `searchbench-os-s3-remote`) | container |
 
 Index mapping in [`config/index_mapping.json`](config/index_mapping.json)
 (same v3+positions shape as `elastic/`); workload in
 [`queries.dsl`](queries.dsl). Ingest is the same vendored TextBench
-`ingest.py`.
+`ingest.py`. The driver measures the size as `du` of the data directory.
+
+## S3 storage
+
+With `SEARCHBENCH_STORAGE=s3` (see the top-level README) the index is served
+from the driver's bucket prefix as a [searchable
+snapshot](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/searchable_snapshot/),
+on a server of its own: ports 9201 / 9301, `os-data-s3/`, an image with the
+official `repository-s3` plugin. `./load` indexes as for local storage, then
+snapshots the index to the prefix, drops the local index and mounts the
+snapshot with `storage_type: remote_snapshot`; all of it counts as load time.
+The node has the `warm` role, which serves such indexes through a file cache of
+`SEARCHBENCH_S3_CACHE_GIB`; a restart keeps the cache, and it is emptied before
+every cold try. The mounted index is read-only, and is not force-merged before
+the snapshot, as the local index is not.

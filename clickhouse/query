@@ -15,9 +15,7 @@
 
 set -e
 
-: "${CLICKHOUSE_BIN:=./clickhouse}"
-: "${CH_HOST:=127.0.0.1}"
-: "${CH_TCP_PORT:=9000}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 : "${CH_INDEX_SETTING:=enable_full_text_index=1}"
 
 query=$(cat)
