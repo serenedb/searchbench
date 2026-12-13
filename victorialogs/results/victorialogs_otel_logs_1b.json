@@ -7,6 +7,8 @@
   "tags": ["Go","VictoriaMetrics","LogsQL","REST"],
   "load_time": 2295.777,
   "data_size": 54322191628,
+  "query_timeout": 180,
+  "cold_timeout": 180,
   "result": [
         [4.404885,2.580561,2.514139],
         [1.950663,0.458412,0.438189],
