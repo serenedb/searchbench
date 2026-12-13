@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${QW_DATA_DIR:=${PWD}/qw-data}"
-: "${QW_IMAGE:=quickwit/quickwit:0.9.0}"
+: "${QW_IMAGE:=quickwit/quickwit:0.9.3}"
 die() { echo "ERROR: $*" >&2; exit 1; }
 for t in curl python3; do command -v "$t" >/dev/null || die "required tool not on PATH: $t"; done
 for m in pyarrow orjson requests; do

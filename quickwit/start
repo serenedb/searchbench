@@ -4,17 +4,32 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${QW_PORT:=7280}"
 : "${QW_DATA_DIR:=${PWD}/qw-data}"
-: "${QW_IMAGE:=quickwit/quickwit:0.9.0}"
+: "${QW_IMAGE:=quickwit/quickwit:0.9.3}"
 : "${QW_CONTAINER:=searchbench-quickwit}"
+# Quickwit cancels a search after 30 s (request_timeout_secs and
+# leaf_request_timeout_secs). config/quickwit.yaml reads both from this
+# variable, which follows the driver's per-try caps, so a slow query runs to the
+# same cap as on every other engine instead of failing at 30 s.
+_cap=${SEARCHBENCH_QUERY_TIMEOUT:-60}
+(( ${SEARCHBENCH_COLD_TIMEOUT:-0} > _cap )) && _cap=$SEARCHBENCH_COLD_TIMEOUT
+: "${QW_SEARCH_TIMEOUT_SECS:=$_cap}"
 
-if ./check >/dev/null 2>&1; then echo "Quickwit already up on :${QW_PORT}"; exit 0; fi
 mkdir -p "$QW_DATA_DIR"; chmod a+rwX "$QW_DATA_DIR" 2>/dev/null || true
 
-if docker inspect "$QW_CONTAINER" >/dev/null 2>&1 \
-   && [[ "$(docker inspect -f '{{.Config.Image}}' "$QW_CONTAINER")" != "$QW_IMAGE" ]]; then
-    echo "container was built from a different image; recreating for ${QW_IMAGE}"
-    docker rm -f "$QW_CONTAINER" >/dev/null
+# Recreate when the image or the search timeout differs from what this
+# invocation asks for: `docker start` reuses the container as built. This stays
+# before the ./check shortcut, so a running container with a stale timeout is
+# not reused either.
+if docker inspect "$QW_CONTAINER" >/dev/null 2>&1; then
+    _img=$(docker inspect -f '{{.Config.Image}}' "$QW_CONTAINER")
+    _env=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$QW_CONTAINER")
+    if [[ "$_img" != "$QW_IMAGE" ]] || ! grep -qx "QW_SEARCH_TIMEOUT_SECS=${QW_SEARCH_TIMEOUT_SECS}" <<<"$_env"; then
+        echo "container differs from the requested image or search timeout; recreating"
+        docker rm -f "$QW_CONTAINER" >/dev/null
+    fi
 fi
+if ./check >/dev/null 2>&1; then echo "Quickwit already up on :${QW_PORT}"; exit 0; fi
+
 if docker inspect "$QW_CONTAINER" >/dev/null 2>&1; then
     docker start "$QW_CONTAINER" >/dev/null
 else
@@ -26,6 +41,7 @@ else
         --ulimit nofile=65535:65535 \
         -e QW_DISABLE_TELEMETRY=1 \
         -e "QW_LISTEN_ADDRESS=0.0.0.0" \
+        -e "QW_SEARCH_TIMEOUT_SECS=${QW_SEARCH_TIMEOUT_SECS}" \
         -v "${QW_DATA_DIR}:/quickwit/qwdata" \
         -v "${PWD}/config/quickwit.yaml:/quickwit/config/quickwit.yaml:ro" \
         "$QW_IMAGE" run >/dev/null
