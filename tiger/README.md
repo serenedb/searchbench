@@ -55,7 +55,7 @@ runs on its own port with its own data dir, so both can stay loaded at once.
 |---|---|---|
 | `SERENED_IMAGE` | `serenedb/serenedb:26.07.5` | parquet reader |
 | `PGPORT` | `5458` | host port |
-| `TIGER_IMAGE` | `timescale/timescaledb-ha:pg18.4-ts2.29.2-all` | PG 18.4 / TS 2.29.2 / pg_textsearch 1.4.0 |
+| `TIGER_IMAGE` | `timescale/timescaledb-ha:pg18.7-ts2.32.2` | PG 18.7 / TS 2.32.2 / pg_textsearch 1.6.0 |
 | `TIGER_CONTAINER` | `searchbench-tiger` | container name |
 | `TIGER_DATA_DIR` | `$PWD/tiger_data` | bind-mount data dir; wiped by `./install` |
 | `TIGER_CHUNKS` | `8` | hypertable chunk-count target |

@@ -76,7 +76,7 @@ drops its indexes; only the columnstore's own sparse indexes (minmax / bloom /
 firstlast) remain, and those skip ~1000-row batches rather than locating rows.
 The hypercore table access method — the one form that carried B-tree indexes over
 columnstore chunks — shipped in TimescaleDB 2.18 and was **removed in 2.22**
-("btrees were not the right architecture"), so on 2.29.2 no configuration puts a
+("btrees were not the right architecture"), so on 2.32.2 no configuration puts a
 BM25 or GIN index in front of a columnstore chunk. Every text predicate in
 [`queries.sql`](../tiger/queries.sql) therefore decompresses batches and filters:
 slow, but correct.
