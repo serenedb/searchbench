@@ -2,10 +2,10 @@
   "engine": "Elasticsearch-columnar",
   "dataset": "otel_logs_100m",
   "build": "",
-  "engine_version": "9.5.0",
-  "load_time": 1151.496,
-  "data_size": 16695036513,
-  "os": "Ubuntu 24.04.4 LTS",
-  "date": "2026-09-14",
+  "engine_version": "9.5.7",
+  "load_time": 768.672,
+  "data_size": 11705189536,
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-08",
   "loaded_by": "queries.dsl"
 }
