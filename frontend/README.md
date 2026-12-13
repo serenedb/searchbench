@@ -37,6 +37,56 @@ An empty or unknown-only list shows no engines. Legacy `hidden` / packed `h`
 links still work. Pin `theme=light` or `theme=dark` explicitly in each themed
 iframe; an omitted theme uses the visitor's saved preference.
 
+## Storage, measures and prices
+
+An engine run on object storage is a column of its own (`storage` in its
+results: `s3-local` for the benchmark box's MinIO, `s3-remote` for a cloud
+bucket; rows without it are `local`). The config panel's **storage** switch
+shows one storage, or all of them with each engine's storages side by side.
+**measure** turns the cells, their colours and ratios, the ranking and the
+charts from seconds into object-store requests, bytes read from storage, or
+request dollars per 1,000 queries. A cell counts its try alone: the engine
+restart before a cold try is the **Engine start** row's, the mean restart under
+the same measure (its seconds come from the results' optional `start_time`).
+The query panel breaks the selected query down by window and by S3 operation,
+each with its billing class, for every engine on screen; a Load, Settle or
+Engine start cell of an s3 engine opens the same table for that part of the
+run, beside the query run's total and the requests the store served but never
+logged (`s3_unlogged`). **prices** is a dropdown of the sheets in
+`src/shared/config/prices.json`, every number with the page it was read from and
+the date; a sheet added there is a new option. Dollars are computed with the
+selected sheet, a MinIO run's too.
+
+Links carry all three: `?storage=all&measure=cost&prices=gcs` (storage `local`,
+`s3-local`, `s3-remote`, `all`; measure `time`, `requests`, `read`, `cost`;
+prices `aws`, `gcs`). A link without them opens the local time view.
+
+## Charts
+
+The charts view opens with three rankings, best first, scored the way
+ClickBench's summary is:
+
+- **cold run** and **hot run**, under the selected measure: the geomean of an
+  engine's per-query ratios to the best answer, 10 ms (ten of the measure's
+  unit) added to both sides, over the visible queries some engine answered. A
+  query the engine did not answer (unsupported, failed, killed at the cap, not
+  recorded) counts at twice the largest of 300 s (time only), the engine's own
+  largest number in the run and the largest answer any engine gave the query.
+  The bar reads the score and the visible queries answered; the tooltip names
+  the ones run but not answered and the ones not supported. The table's
+  Geomean row keeps leaving unanswered queries out.
+- **combined**, by time: 60% hot, 20% cold, 10% load time and 10% size (local
+  disk plus bucket), each as its ratio to the best; the weight of a part an
+  engine lacks goes to the rest.
+
+Each ranking row names the engine's version and run date, and its name links
+to the results file it was built from. The per-query chart follows, then load
+time, local disk and bucket, smallest first, each value with its ratio to the
+best; with an s3 engine on screen also the request cost (dollars per 1,000
+cold queries, the mean over the queries answered) and storage per month (local
+disk, plus the bucket for s3 engines). Pointing at an engine in any list fades
+the others in every list and in the per-query chart.
+
 ## Refresh results
 
 With Bash and jq installed, run `./frontend/build_results` from the repository
@@ -75,6 +125,8 @@ npx playwright install chromium   # once, for browser checks
 npm test
 ```
 
-Tests exercise result assembly, failure handling and the committed HTML opened
-over `file://` with the network disabled. Rebuild before running browser tests
-after changing source or results.
+Tests exercise result assembly, failure handling, the URL codec, the measure
+arithmetic, the committed HTML opened over `file://` with the network disabled,
+and a page built in memory from synthetic storage rows (with the design kit
+stubbed, so it runs without the submodule). Rebuild before running the committed
+HTML's test after changing source or results.

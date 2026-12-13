@@ -31,6 +31,9 @@ export interface SegProps<V extends string> {
   cur: V;
   /** `flex:1` on each button, so the strip divides evenly. */
   flex?: boolean;
+  /** Each button as wide as its label plus an even share of what is left: for
+      labels too unequal to divide a 300px column evenly without wrapping. */
+  fit?: boolean;
   pad?: string;
   fs?: string;
   onPick: (v: V) => void;
@@ -41,10 +44,12 @@ export function Seg<V extends string>({
   opts,
   cur,
   flex = false,
+  fit = false,
   pad = '4px 8px',
   fs = '11px',
   onPick,
 }: SegProps<V>) {
+  const grow = fit ? { flex: '1 1 auto', whiteSpace: 'nowrap' as const } : flex ? { flex: 1 } : {};
   return (
     <div className="seg" style={{ flex: 1 }}>
       {opts.map((o) => (
@@ -56,7 +61,7 @@ export function Seg<V extends string>({
           disabled={o.disabled}
           aria-disabled={o.disabled ? 'true' : undefined}
           title={o.title || undefined}
-          style={{ ...(flex ? { flex: 1 } : {}), padding: pad, fontSize: fs }}
+          style={{ ...grow, padding: pad, fontSize: fs }}
           onClick={() => onPick(o.v)}
         >
           {o.label}
@@ -66,7 +71,7 @@ export function Seg<V extends string>({
   );
 }
 
-const LABEL: CSSProperties = {
+export const LABEL: CSSProperties = {
   width: 48,
   flexShrink: 0,
   fontSize: '9.5px',

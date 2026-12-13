@@ -512,11 +512,87 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-[data-product='searchbench'] .bartxt {
-    width: 74px;
+[data-product='searchbench'] a.barlab {
+    text-decoration: none;
+}
+[data-product='searchbench'] a.barlab:hover {
+    text-decoration: underline;
+}
+[data-product='searchbench'] .barnote {
+    width: 120px;
     flex-shrink: 0;
+    font-size: 10.5px;
+    color: var(--mut);
+    opacity: 0.8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[data-product='searchbench'] .bartxt {
+    width: 112px;
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
+    color: var(--mut);
+}
+
+/* ---- query panel: requests by operation ---------------------------------- */
+[data-product='searchbench'] .optables {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 28px;
+}
+[data-product='searchbench'] * + .optables {
+    margin-top: 10px;
+}
+[data-product='searchbench'] .ops {
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+[data-product='searchbench'] .ops th,
+[data-product='searchbench'] .ops td {
+    padding: 2px 7px;
+    border-bottom: 0.5px solid var(--line2);
+    text-align: right;
+    color: var(--fg);
+}
+[data-product='searchbench'] .ops th {
+    vertical-align: bottom;
+    border-bottom: 0.5px solid var(--line);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mut);
+}
+[data-product='searchbench'] .ops th.title {
+    text-align: left;
+    font-size: 11px;
+    color: var(--fg);
+}
+[data-product='searchbench'] .ops th.title.sel,
+[data-product='searchbench'] .ops th.marked {
+    color: var(--accent);
+}
+[data-product='searchbench'] .ops th .sub {
+    font-weight: 400;
+}
+[data-product='searchbench'] .ops td:first-child {
+    text-align: left;
+    color: var(--mut);
+}
+[data-product='searchbench'] .ops td.cls {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+}
+[data-product='searchbench'] .ops td.marked {
+    font-weight: 700;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+[data-product='searchbench'] .ops td.gap {
     color: var(--mut);
 }
 

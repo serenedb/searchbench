@@ -6,13 +6,20 @@
    shared/lib/ranking.ts instead; these only know the data. */
 
 import { colorOf } from '../../../shared/lib/color';
-import { tagsOf } from '../../../shared/lib/rows';
+import { storageOf, tagsOf } from '../../../shared/lib/rows';
+import type { StorageView } from '../../../shared/model';
 import { DATA, DATASETS, OTHER_SYSTEMS, QIDS, QTAGS } from './dataset';
 import type { EngineRow, QueryTag } from './types';
 
 /** Every engine that ran `ds`, in file order. */
 export function rowsFor(ds: string | null | undefined): EngineRow[] {
   return DATA.filter((d) => d.dataset === ds);
+}
+
+/** The rows a storage view shows for `ds`: one storage's, or every row. */
+export function rowsIn(ds: string | null | undefined, storage: StorageView): EngineRow[] {
+  const rows = rowsFor(ds);
+  return storage === 'all' ? rows : rows.filter((r) => storageOf(r) === storage);
 }
 
 /** One engine's row for a dataset, or undefined if it did not run it. */

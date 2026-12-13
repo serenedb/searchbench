@@ -29,3 +29,45 @@ test('assembler includes query text and provenance, and preserves output on fail
   assert.notEqual(spawnSync('bash', [script]).status, 0);
   assert.equal(readFileSync(output, 'utf8'), before);
 });
+
+test('a row takes the load record of its own build and storage, never the other storage', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'searchbench-results-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'frontend'));
+  mkdirSync(join(root, 'engine/results/load'), { recursive: true });
+  const script = join(root, 'frontend/build_results');
+  copyFileSync(new URL('../build_results', import.meta.url), script);
+  writeFileSync(join(root, 'engine/queries.sql'), 'SELECT 1;\n');
+  const row = (storage, build) => JSON.stringify({
+    dataset: 'otel_logs_1m', build, storage, result: [[1, 1, 1]], load_time: 0, data_size: 0,
+  });
+  writeFileSync(join(root, 'engine/results/engine_otel_logs_1m.json'), row('local', ''));
+  writeFileSync(join(root, 'engine/results/engine_s3-local_otel_logs_1m.json'), row('s3-local', ''));
+  writeFileSync(join(root, 'engine/results/engine_v2_s3-local_otel_logs_1m.json'), row('s3-local', 'v2'));
+  writeFileSync(join(root, 'engine/results/engine_s3-remote_otel_logs_1m.json'), row('s3-remote', ''));
+  writeFileSync(join(root, 'engine/results/load/otel_logs_1m.json'), JSON.stringify({
+    load_time: 10, data_size: 100, settle_time: 1, size_rule: 'du', resources_load: { cpu_ms: 4 },
+  }));
+  writeFileSync(join(root, 'engine/results/load/otel_logs_1m.s3-local.json'), JSON.stringify({
+    load_time: 20, data_size: 5, settle_time: 2, size_rule: 'du', s3_provider: 'minio', object_size: 95,
+    object_count: 3, s3_load: { requests: { put: 7 } }, s3_settle: { requests: { post: 1 } }, engine_version: 'x',
+  }));
+  execFileSync('bash', [script], { cwd: tmpdir() });
+  const rows = Object.fromEntries(JSON.parse(readFileSync(join(root, 'frontend/results.json'), 'utf8'))
+    .map((r) => [r._source.split('/').pop(), r]));
+  const local = rows['engine_otel_logs_1m.json'];
+  assert.deepEqual([local.load_time, local.data_size, local.object_size, local.resources_load],
+    [10, 100, undefined, { cpu_ms: 4 }]);
+  const s3 = rows['engine_s3-local_otel_logs_1m.json'];
+  assert.deepEqual([s3.load_time, s3.data_size, s3.object_size, s3.object_count, s3.s3_provider],
+    [20, 5, 95, 3, 'minio']);
+  assert.deepEqual([s3.s3_load, s3.s3_settle, s3.engine_version], [{ requests: { put: 7 } }, { requests: { post: 1 } }, undefined]);
+  assert.equal(rows['engine_v2_s3-local_otel_logs_1m.json'].load_time, 20);
+  const remote = rows['engine_s3-remote_otel_logs_1m.json'];
+  assert.deepEqual([remote.load_time, remote.data_size, remote.object_size], [0, 0, undefined]);
+  rmSync(join(root, 'engine/results/load/otel_logs_1m.s3-local.json'));
+  execFileSync('bash', [script], { cwd: tmpdir() });
+  const unloaded = JSON.parse(readFileSync(join(root, 'frontend/results.json'), 'utf8'))
+    .find((r) => r._source.endsWith('engine_s3-local_otel_logs_1m.json'));
+  assert.deepEqual([unloaded.load_time, unloaded.data_size], [0, 0]);
+});

@@ -1,7 +1,7 @@
 /* The rows of the results grid, in the order they are drawn.
    ui/index.html:565-595 (`metricRows`).
 
-   Three summary rows and then one row per visible query. The per-query block is
+   Summary rows and then one row per visible query. The per-query block is
    re-sorted when an engine column is the sort key, and the row that ends up
    first carries the section caption — which is why the caption is a field on a
    row rather than a separate list: the original wrote it onto `q[0]` after
@@ -16,17 +16,57 @@
        row.geomean  ↔ row.kind === 'geomean'
        row.get/fmt  ↔ row.kind === 'summary'
 
-   Nothing else about the shape changed, and the values are computed by the same
-   expressions in the same order. */
+   The original's two summary rows, load time and on-disk size (now "Local
+   disk"), are always drawn, as they were for results files that carry nothing
+   else. The rows object storage added — settle, bucket, the requests and bytes
+   of the load and the settle, what storage and loading cost — are drawn when
+   an engine on screen has the number, so a view of local engines does not
+   carry six rows of "n/a". Engine start is drawn when an engine on screen
+   recorded a restart under any measure, so switching the measure does not
+   move the rows under the reader. */
 
 import { qnumOf, rowFor, tagsForQuery, type EngineRow, type QueryTag } from '../../../entities/results';
-import { fmtBytes, fmtSec } from '../../../shared/lib/format';
-import { fastestForQuery, metricValue, ratioOf } from '../../../shared/lib/metrics';
-import type { BenchState } from '../../../shared/model';
+import { priceSheet, type PriceSheet } from '../../../shared/config/prices';
+import {
+  MEASURE_TEXT,
+  fmtBytes,
+  fmtBytesRead,
+  fmtCount,
+  fmtCounts,
+  fmtMeasure,
+  fmtRequestClasses,
+  fmtResources,
+  fmtSec,
+  fmtUsd,
+} from '../../../shared/lib/format';
+import {
+  NA,
+  fastestForQuery,
+  measureUnit,
+  measureValue,
+  ratioOf,
+  type Measured,
+} from '../../../shared/lib/metrics';
+import { isLocal } from '../../../shared/lib/rows';
+import {
+  SUMMARY,
+  engineStart,
+  engineStartDiskRead,
+  engineStarts,
+  loadCost,
+  type SummaryKey,
+} from '../../../shared/lib/summary';
+import {
+  classACount,
+  classBCount,
+  type ResourceWindow,
+  type StoreWindow,
+} from '../../../shared/lib/windows';
+import type { BenchState, BuildPart, Measure } from '../../../shared/model';
 
 /** What a row needs to draw its divider, if it is the first of a block. */
 interface RowBase {
-  /** Sort key, and React key: 'load' | 'size' | 'geomean' | `q:${id}`. */
+  /** Sort key, and React key: a `SUMMARY` key | 'geomean' | `q:${id}`. */
   key: string;
   /** Text of the row label button. */
   label: string;
@@ -34,11 +74,17 @@ interface RowBase {
   section: string | null;
 }
 
-/** Load time / on-disk size: read a field, print it with its own formatter. */
+/** One number per engine, printed with its own formatter. */
 export interface SummaryRow extends RowBase {
   kind: 'summary';
-  get: (r: EngineRow) => number | null | undefined;
-  fmt: (v: number) => string;
+  get: (r: EngineRow) => Measured;
+  fmt: (v: number, r: EngineRow) => string;
+  /** A value under it counts as it in the cell's ratio. */
+  unit: number;
+  /** What the cell's tooltip adds to its ratio, or null. */
+  tip: (r: EngineRow) => string | null;
+  /** The part of the run whose requests a click on the cell shows, if any. */
+  part?: BuildPart;
 }
 
 /** Geomean of the per-query ratios; its value comes from `geomeanMap`. */
@@ -60,8 +106,132 @@ export type MetricRow = SummaryRow | GeomeanRow | QueryRow;
 /** What `metricRows` reads off the state object. `BenchState` satisfies it. */
 export type MetricRowOpts = Pick<
   BenchState,
-  'valueMode' | 'metric' | 'sortByEngine' | 'sortByEngineDir'
+  'valueMode' | 'metric' | 'measure' | 'prices' | 'sortByEngine' | 'sortByEngineDir'
 >;
+
+/** The original's two summary rows, drawn whatever the data. */
+const ALWAYS: ReadonlySet<string> = new Set(['load', 'size']);
+
+const MEASURES: readonly Measure[] = ['time', 'requests', 'read', 'cost'];
+
+/** The rows whose cells open the requests of their part of the run. */
+const PART_OF: Partial<Record<SummaryKey, BuildPart>> = {
+  load: 'load',
+  'load-requests': 'load',
+  'load-bytes': 'load',
+  'load-cost': 'load',
+  settle: 'settle',
+  'settle-requests': 'settle',
+  'settle-bytes': 'settle',
+  start: 'start',
+};
+
+function resourcesTip(
+  w: ResourceWindow | null | undefined,
+  memPeak?: number | null,
+): string | null {
+  const parts = [w ? fmtResources(w) : null, memPeak ? `memory peak ${fmtBytes(memPeak)}` : null];
+  return parts.filter(Boolean).join(' · ') || null;
+}
+
+function requestsTip(w: StoreWindow | null | undefined): string | null {
+  if (!w) return null;
+  const apis = fmtCounts(w.by_api);
+  return fmtRequestClasses(w) + (apis ? ` (${apis})` : '');
+}
+
+function bytesTip(w: StoreWindow | null | undefined): string | null {
+  return w ? `${fmtBytesRead(w.bytes_in)} written, ${fmtBytesRead(w.bytes_out)} read` : null;
+}
+
+function storageCostTip(r: EngineRow, sheet: PriceSheet): string {
+  const disk = `local disk at ${sheet.local_disk.name} $${sheet.local_disk.usd}/GB-month`;
+  const bucket = isLocal(r) ? '' : ` + bucket $${sheet.storage.usd}/GB-month`;
+  return `${disk}${bucket}, ${sheet.label}, as of ${sheet.local_disk.as_of}`;
+}
+
+function engineStartTip(r: EngineRow, sheet: PriceSheet, measure: Measure): string | null {
+  const starts = engineStarts(r, sheet, measure);
+  if (starts === NA || !starts.length) return null;
+  const per = measure === 'cost' ? `per 1,000 restarts, ${sheet.label}` : 'per restart';
+  const disk = measure === 'read' && !isLocal(r) ? engineStartDiskRead(r) : null;
+  return (
+    `${per}: stop, cache drop and engine start before a cold try · mean of ${starts.length}` +
+    (disk !== null ? ` · its own disk read ${fmtBytesRead(disk)}` : '')
+  );
+}
+
+function loadCostTip(r: EngineRow, sheet: PriceSheet): string | null {
+  const ws = [r.s3_load, r.s3_settle].filter((w): w is StoreWindow => !!w);
+  if (!ws.length) return null;
+  const a = ws.reduce((n, w) => n + classACount(w), 0);
+  const b = ws.reduce((n, w) => n + classBCount(w), 0);
+  return (
+    `${fmtCount(a)} class A × $${sheet.class_a.usd} + ${fmtCount(b)} class B × ` +
+    `$${sheet.class_b.usd} per 1,000 = ${fmtUsd(loadCost(r, sheet))}, ${sheet.label}`
+  );
+}
+
+function summaryRows(engines: EngineRow[], sheet: PriceSheet, measure: Measure): SummaryRow[] {
+  const row = (
+    key: SummaryKey,
+    label: string,
+    fmt: SummaryRow['fmt'],
+    tip: SummaryRow['tip'] = () => null,
+  ): SummaryRow => ({
+    kind: 'summary',
+    key,
+    label,
+    section: null,
+    get: (r) => SUMMARY[key].get(r, sheet, measure),
+    fmt,
+    unit: SUMMARY[key].unit(sheet, measure),
+    tip,
+    part: PART_OF[key],
+  });
+  const started = engines.some((e) =>
+    MEASURES.some((m) => typeof engineStart(e, sheet, m) === 'number'),
+  );
+  const rows = [
+    row('load', 'Load time', fmtSec, (r) => resourcesTip(r.resources_load, r.load_mem_peak)),
+    row('settle', 'Settle time', fmtSec, (r) => resourcesTip(r.resources_settle)),
+    row(
+      'size',
+      'Local disk',
+      (v, r) => fmtBytes(v) + (r.size_rule === 'adapter' ? '*' : ''),
+      (r) =>
+        r.size_rule === 'adapter'
+          ? "* the adapter's own measure, not the whole data folder"
+          : null,
+    ),
+    row(
+      'bucket',
+      'Bucket',
+      (v, r) =>
+        fmtBytesRead(v) +
+        (typeof r.object_count === 'number' ? ` · ${fmtCount(r.object_count)} obj` : ''),
+      (r) => (r.s3_provider ? `store: ${r.s3_provider}` : null),
+    ),
+    row('load-requests', 'Load requests', fmtCount, (r) => requestsTip(r.s3_load)),
+    row('load-bytes', 'Load bytes', fmtBytesRead, (r) => bytesTip(r.s3_load)),
+    row('settle-requests', 'Settle requests', fmtCount, (r) => requestsTip(r.s3_settle)),
+    row('settle-bytes', 'Settle bytes', fmtBytesRead, (r) => bytesTip(r.s3_settle)),
+    row('storage-cost', 'Storage $/month', fmtUsd, (r) => storageCostTip(r, sheet)),
+    row('load-cost', 'Load + settle cost', fmtUsd, (r) => loadCostTip(r, sheet)),
+    row(
+      'start',
+      measure === 'cost' ? 'Engine start $/1k' : 'Engine start',
+      (v) => fmtMeasure(measure, v, 'sec'),
+      (r) => engineStartTip(r, sheet, measure),
+    ),
+  ].filter((s) =>
+    s.key === 'start'
+      ? started
+      : ALWAYS.has(s.key) || engines.some((e) => typeof s.get(e) === 'number'),
+  );
+  rows[0].section = 'summary';
+  return rows;
+}
 
 /**
  * @param ds      the resolved dataset — the original called `curDataset()` here
@@ -78,6 +248,8 @@ export function metricRows(
   state: MetricRowOpts,
 ): MetricRow[] {
   const relative = state.valueMode === 'relative';
+  const sheet = priceSheet(state.prices);
+  const text = MEASURE_TEXT[state.measure];
   const q: QueryRow[] = ids.map((id) => ({
     kind: 'query',
     key: 'q:' + id,
@@ -95,11 +267,12 @@ export function metricRows(
     const eng = rowFor(ds, state.sortByEngine);
     if (eng) {
       sortedBy = state.sortByEngine;
+      const unit = measureUnit(state.measure, sheet);
       const key = (id: string) => {
-        const v = metricValue(eng, id, state.metric);
+        const v = measureValue(eng, id, state);
         if (typeof v !== 'number') return Infinity;
         if (!relative) return v;
-        const r = ratioOf(v, fastestForQuery(engines, id, state.metric));
+        const r = ratioOf(v, fastestForQuery(engines, id, state), unit);
         return typeof r === 'number' ? r : Infinity;
       };
       // Ties — and two queries neither engine ran are a tie at Infinity — fall
@@ -114,35 +287,22 @@ export function metricRows(
 
   if (q.length) {
     q[0].section = sortedBy
-      ? `per-query · sorted by ${sortedBy} ${relative ? 'relative coef' : 'latency'} (${
-          state.sortByEngineDir === 1 ? 'fastest first' : 'slowest first'
+      ? `per-query · sorted by ${sortedBy} ${relative ? 'relative coef' : text.label} (${
+          state.sortByEngineDir === 1 ? text.order[0] : text.order[1]
         })`
       : `per-query · ${
           relative
-            ? 'relative to fastest engine'
-            : state.valueMode === 'ms'
-              ? 'absolute milliseconds'
-              : 'absolute seconds'
+            ? `relative to ${text.best} engine`
+            : state.measure !== 'time'
+              ? text.unit
+              : state.valueMode === 'ms'
+                ? 'absolute milliseconds'
+                : 'absolute seconds'
         }`;
   }
 
   return [
-    {
-      kind: 'summary',
-      key: 'load',
-      label: 'Load time',
-      section: 'summary',
-      get: (r) => r.load_time,
-      fmt: fmtSec,
-    },
-    {
-      kind: 'summary',
-      key: 'size',
-      label: 'On-disk size',
-      section: null,
-      get: (r) => r.data_size,
-      fmt: fmtBytes,
-    },
+    ...summaryRows(engines, sheet, state.measure),
     // The original also carried `fmt: fmtRatio` here; the cell branch for a
     // geomean row formats with fmtRatio directly and never reads it.
     { kind: 'geomean', key: 'geomean', label: 'Geomean', section: null },

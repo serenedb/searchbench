@@ -1,0 +1,77 @@
+{
+  "bytes_per_gb": 1073741824,
+  "sheets": [
+    {
+      "id": "aws",
+      "label": "AWS S3 Standard (us-east-1)",
+      "short": "AWS us-east-1",
+      "storage": {
+        "usd": 0.023,
+        "unit": "per GB-month, S3 Standard, first 50 TB",
+        "source": "https://aws.amazon.com/s3/pricing/",
+        "as_of": "2026-12-07"
+      },
+      "class_a": {
+        "usd": 0.005,
+        "unit": "per 1,000 PUT, COPY, POST, LIST requests",
+        "source": "https://aws.amazon.com/s3/pricing/",
+        "as_of": "2026-12-07"
+      },
+      "class_b": {
+        "usd": 0.0004,
+        "unit": "per 1,000 GET and all other requests",
+        "source": "https://aws.amazon.com/s3/pricing/",
+        "as_of": "2026-12-07"
+      },
+      "delete": {
+        "usd": 0,
+        "unit": "DELETE and CANCEL requests are free",
+        "source": "https://aws.amazon.com/s3/pricing/",
+        "as_of": "2026-12-07"
+      },
+      "local_disk": {
+        "name": "EBS gp3",
+        "usd": 0.08,
+        "unit": "per GB-month of provisioned storage",
+        "source": "https://aws.amazon.com/ebs/pricing/",
+        "as_of": "2026-12-07"
+      }
+    },
+    {
+      "id": "gcs",
+      "label": "GCS Standard (europe-west1)",
+      "short": "GCS europe-west1",
+      "storage": {
+        "usd": 0.02,
+        "unit": "per GiB-month, Standard storage, single region",
+        "source": "https://cloud.google.com/storage/pricing",
+        "as_of": "2026-12-07"
+      },
+      "class_a": {
+        "usd": 0.005,
+        "unit": "per 1,000 Class A operations, Standard storage, single region, flat namespace",
+        "source": "https://cloud.google.com/storage/pricing",
+        "as_of": "2026-12-07"
+      },
+      "class_b": {
+        "usd": 0.0004,
+        "unit": "per 1,000 Class B operations, Standard storage, single region, flat namespace",
+        "source": "https://cloud.google.com/storage/pricing",
+        "as_of": "2026-12-07"
+      },
+      "delete": {
+        "usd": 0,
+        "unit": "delete operations are free",
+        "source": "https://cloud.google.com/storage/pricing",
+        "as_of": "2026-12-07"
+      },
+      "local_disk": {
+        "name": "pd-ssd",
+        "usd": 0.17,
+        "unit": "per GiB-month, zonal SSD provisioned space",
+        "source": "https://cloud.google.com/compute/disks-image-pricing",
+        "as_of": "2026-12-07"
+      }
+    }
+  ]
+}

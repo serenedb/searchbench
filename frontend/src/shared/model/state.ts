@@ -17,6 +17,12 @@ export type ValueMode = 'relative' | 'sec' | 'ms';
 export type Scale = 'log' | 'linear';
 /** 1 = ascending (fastest first), -1 = descending. */
 export type SortDir = 1 | -1;
+/** Where an engine kept its data: its own disk, the box's MinIO, or a real bucket. */
+export type Storage = 'local' | 's3-local' | 's3-remote';
+/** The rows of one storage, or every storage with each engine's columns side by side. */
+export type StorageView = Storage | 'all';
+/** What a query cell is: seconds, object-store requests, bytes read, or dollars of requests. */
+export type Measure = 'time' | 'requests' | 'read' | 'cost';
 
 /** Panels `?hide=` / `?s=…p` can switch off. ui/index.html:190. */
 export type PanelId =
@@ -62,15 +68,30 @@ export interface CellSelection {
   id: string;
 }
 
+/** A part of a run that is no query: the load, the settle after it, or the
+    engine restarts before the cold tries. */
+export type BuildPart = 'load' | 'settle' | 'start';
+
+/** The summary cell whose requests the bottom panel is showing: engine × part. */
+export interface PartSelection {
+  sys: string;
+  part: BuildPart;
+}
+
 export interface BenchState {
   /** null = "whatever `datasets[0]` is"; resolve with `curDataset()`. */
   dataset: string | null;
   metric: Metric;
+  /** Colours, ratios, ranking and charts follow it the way they follow time. */
+  measure: Measure;
+  storage: StorageView;
+  /** Price sheet id; null = the first sheet. Resolve with `priceSheet()`. */
+  prices: string | null;
   valueMode: ValueMode;
   tab: Tab;
   scale: Scale;
-  /** Row the engines are sorted by: DEFAULT_SORT_ROW | 'geomean' | 'load' |
-      'size' | `q:${id}` | ''. */
+  /** Row the engines are sorted by: DEFAULT_SORT_ROW | 'geomean' | a summary
+      row's key (shared/lib/summary.ts) | `q:${id}` | ''. */
   sortRow: string;
   sortDir: SortDir;
   /** Engines the user switched off, by `system`. */
@@ -87,6 +108,8 @@ export interface BenchState {
   sortByEngine: string | null;
   sortByEngineDir: SortDir;
   sel: CellSelection | null;
+  /** Never set together with `sel`: the bottom panel shows one of them. */
+  detail: PartSelection | null;
   /** Maximised: filters and query panel hidden. */
   max: boolean;
   explainOpen: boolean;
@@ -96,6 +119,9 @@ export interface BenchState {
 export const INITIAL_STATE: BenchState = {
   dataset: null,
   metric: 'hot',
+  measure: 'time',
+  storage: 'local',
+  prices: null,
   valueMode: 'relative',
   tab: 'table',
   scale: 'log',
@@ -109,6 +135,7 @@ export const INITIAL_STATE: BenchState = {
   sortByEngine: null,
   sortByEngineDir: 1,
   sel: null,
+  detail: null,
   max: false,
   explainOpen: false,
   hiddenPanels: new Set(),

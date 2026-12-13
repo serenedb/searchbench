@@ -18,6 +18,7 @@ export {
   queryPasses,
   rowFor,
   rowsFor,
+  rowsIn,
   tagsFor,
   tagsForQuery,
   visibleQIDS,

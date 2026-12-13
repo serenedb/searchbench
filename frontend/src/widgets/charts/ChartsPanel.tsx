@@ -1,11 +1,13 @@
 /* The charts view behind the Charts tab. ui/index.html:678-761 (`renderCharts`).
 
    Same panel as the results table, same head, same ⛶ button — what changes is
-   the body: the engine legend, the per-query column chart, and the two
-   horizontal bar lists for the scalars a benchmark row also carries (load time,
-   on-disk size). Everything is a function of the engines the sidebar left
-   visible and the queries the category filter left visible, so the charts and
-   the table always describe the same selection.
+   the body: the engine legend, the cold and hot rankings under the selected
+   measure, the per-query column chart, and the horizontal bar lists for the
+   scalars a benchmark row also carries (load time, local disk, bucket). The
+   rankings order engines the way the table's default order does: queries
+   supported, then answered, then the geomean. Everything is a function of the
+   engines the sidebar left visible and the queries the category filter left
+   visible, so the charts and the table always describe the same selection.
 
    Two things this component does NOT own, and did not own in the standalone:
 
@@ -21,13 +23,41 @@
    engine is the same colour in the legend, the columns, the bars, the
    participants list and the table.  */
 
-import type { Dispatch, ReactNode } from 'react';
-import { NQ, engineColor, rowsFor, type EngineRow } from '../../entities/results';
-import { fmtBytes, fmtSec } from '../../shared/lib/format';
-import type { BenchAction, BenchState } from '../../shared/model';
+import { useState, type Dispatch, type ReactNode } from 'react';
+import { NQ, engineColor, rowsIn, type EngineRow } from '../../entities/results';
+import { priceSheet } from '../../shared/config/prices';
+import { MEASURE_TEXT, fmtBytes, fmtSec, fmtUsd } from '../../shared/lib/format';
+import { combinedRanking, runRanking } from '../../shared/lib/ranking';
+import { isLocal } from '../../shared/lib/rows';
+import { queryCost, storageCost } from '../../shared/lib/summary';
+import type { BenchAction, BenchState, Metric } from '../../shared/model';
 import { MaxButton, Panel } from '../../shared/ui';
-import { HBars } from './HBars';
+import { BarRows, HBars, type HBarsProps, type Hover } from './HBars';
 import { QueryLatencyChart } from './QueryLatencyChart';
+
+/** Lists side by side, as many as fit, each at least wide enough for its texts. */
+const GRID = 'repeat(auto-fill, minmax(420px, 1fr))';
+
+/** One titled bar list. */
+function Titled({ title, sub, rank, children }: { title: string; sub: string; rank?: string; children: ReactNode }) {
+  return (
+    <div data-rank={rank}>
+      <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>{title}</div>
+      <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>{sub}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>{children}</div>
+    </div>
+  );
+}
+
+function BarList({ title, sub, ...bars }: { title: string; sub: string } & HBarsProps & Partial<Hover>) {
+  return (
+    <Titled title={title} sub={sub}>
+      <HBars {...bars} />
+    </Titled>
+  );
+}
+
+const RUNS: readonly Metric[] = ['cold', 'hot'];
 
 export interface ChartsPanelProps {
   /** The resolved dataset — `curDataset(state.dataset, DATASETS)`. */
@@ -47,10 +77,25 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
      they are duplicated there in the standalone too, and copying them is the
      smaller sin — the string is a caption, not a model. */
   const shown = engines.length;
-  const total = rowsFor(ds).length;
+  const total = rowsIn(ds, state.storage).length;
   const vqN = ids.length;
   const metaText = `${ds} · ${shown === total ? total + ' engines' : shown + ' of ' + total + ' engines'} · ${vqN === NQ ? NQ + ' queries' : vqN + ' of ' + NQ + ' queries'} × 3 runs`;
-  const caption = `${metaText} · ${state.metric} run · ${state.scale} scale`;
+  const text = MEASURE_TEXT[state.measure];
+  const timed = state.measure === 'time';
+  const caption = `${metaText} · ${state.metric} run${timed ? '' : ' · ' + text.label} · ${state.scale} scale`;
+  const sub = timed
+    ? 'seconds · lower is better · 0.000 = sub-ms'
+    : `${text.unit}${
+        state.measure === 'cost' ? ` at ${priceSheet(state.prices).label} prices` : ''
+      } · lower is better`;
+  /* An s3 engine's data is in the bucket, and its local disk holds what it
+     keeps beside it: two bars, the second only when an engine on screen has one. */
+  const bucket = engines.some((e) => !isLocal(e) && typeof e.object_size === 'number');
+  /* What object storage costs, when an engine on screen has its requests counted. */
+  const counted = engines.some((e) => !!e.s3?.length);
+  const sheet = priceSheet(state.prices);
+  const [hover, setHover] = useState<string | null>(null);
+  const hovering = { hover, onHover: setHover };
 
   return (
     <Panel grow style={{ flex: 1, minHeight: 0, display: 'flex' }}>
@@ -82,43 +127,90 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
           ))}
         </div>
 
-        <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>per-query latency</div>
-        <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>
-          seconds · lower is better · 0.000 = sub-ms
+        <div style={{ display: 'grid', gridTemplateColumns: GRID, gap: 24, marginBottom: 18 }}>
+          {RUNS.map((metric) => (
+            <Titled
+              key={metric}
+              rank={metric}
+              title={`${metric} run`}
+              sub={`geomean of per-query ${text.label} ratios to the best${
+                state.measure === 'cost' ? ` at ${priceSheet(state.prices).label} prices` : ''
+              } · a query not answered counts as ${state.measure === 'time' ? 'at least 600 s' : 'twice the worst'} · lower is better · answered`}
+            >
+              <BarRows
+                log={log}
+                {...hovering}
+                items={runRanking(engines, ids, { metric, measure: state.measure, prices: state.prices })}
+              />
+            </Titled>
+          ))}
+          <Titled
+            rank="combined"
+            title="combined"
+            sub="60% hot, 20% cold, 10% load time, 10% size, by time · ClickBench's weights · lower is better"
+          >
+            <BarRows log={log} {...hovering} items={combinedRanking(engines, ids, state.prices)} />
+          </Titled>
         </div>
-        <QueryLatencyChart engines={engines} ids={ids} metric={state.metric} log={log} />
 
-        <div
-          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 18 }}
-        >
-          <div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>load time</div>
-            <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>
-              seconds to ingest + index · lower is better
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <HBars
-                engines={engines}
-                log={log}
-                valueOf={(r) => r.load_time}
-                fmt={(v) => fmtSec(v) + ' s'}
-              />
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>on-disk size</div>
-            <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>
-              data + index footprint · lower is better
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <HBars
-                engines={engines}
-                log={log}
-                valueOf={(r) => r.data_size}
-                fmt={(v) => fmtBytes(v)}
-              />
-            </div>
-          </div>
+        <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>
+          per-query {text.label}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>{sub}</div>
+        <QueryLatencyChart engines={engines} ids={ids} opts={state} log={log} highlight={hover} />
+
+        <div style={{ display: 'grid', gridTemplateColumns: GRID, gap: 24, marginTop: 18 }}>
+          <BarList
+            title="load time"
+            sub="seconds to ingest + index · lower is better"
+            engines={engines}
+            log={log}
+            {...hovering}
+            valueOf={(r) => r.load_time}
+            fmt={(v) => fmtSec(v) + ' s'}
+          />
+          <BarList
+            title="local disk"
+            sub="data + index on the engine's own disk · lower is better"
+            engines={engines}
+            log={log}
+            {...hovering}
+            valueOf={(r) => r.data_size}
+            fmt={(v) => fmtBytes(v)}
+          />
+          {bucket && (
+            <BarList
+              title="bucket"
+              sub="data + index in object storage · lower is better"
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={(r) => (isLocal(r) ? null : r.object_size)}
+              fmt={(v) => fmtBytes(v)}
+            />
+          )}
+          {counted && (
+            <BarList
+              title="request cost"
+              sub={`$ per 1,000 cold queries, mean over the queries answered, at ${sheet.label} prices · lower is better`}
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={(r) => queryCost(r, ids, sheet)}
+              fmt={fmtUsd}
+            />
+          )}
+          {counted && (
+            <BarList
+              title="storage $/month"
+              sub={`local disk at ${sheet.local_disk.name} prices, plus the bucket for s3 engines · lower is better`}
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={(r) => storageCost(r, sheet)}
+              fmt={fmtUsd}
+            />
+          )}
         </div>
       </div>
     </Panel>

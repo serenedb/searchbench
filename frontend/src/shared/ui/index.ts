@@ -3,4 +3,5 @@
 
 export { Panel, type PanelProps } from './Panel';
 export { Seg, SegRow, type SegOption, type SegProps } from './Segmented';
+export { SelectRow, type SelectRowProps } from './Select';
 export { MaxButton, type MaxButtonProps } from './MaxButton';

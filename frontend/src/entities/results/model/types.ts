@@ -5,6 +5,8 @@
    queries they cannot express, so two rows' index 40 are different queries.
    That is what `byId` exists for; never align two engines by position. */
 
+import type { StorageFields } from '../../../shared/lib/rows';
+
 export interface QueryTag {
   /** "Q01" … — the stable identity of a query across engines. */
   id?: string;
@@ -17,12 +19,14 @@ export interface QueryTag {
 }
 
 /** A row exactly as it appears in results.json. */
-export interface RawEngineRow {
+export interface RawEngineRow extends StorageFields {
   system: string;
   version: string;
   os: string;
   date: string;
   dataset: string;
+  /** The build the load record belongs to; '' = the engine's default build. */
+  build?: string;
   /** Engine labels; includes the engine's own name, which `tagsOf` strips. */
   tags: string[];
   /** Seconds to ingest + index. */

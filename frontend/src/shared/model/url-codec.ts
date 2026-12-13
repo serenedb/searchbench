@@ -29,9 +29,23 @@
    The one field that moved: `th`. `state.theme` is gone — the platform owns the
    theme — so the codec takes the current `useTheme()` value as an argument and
    hands a restored one back to the caller to apply via `setTheme`. The slot,
-   its name and its default ("dark") are unchanged, so the bytes are unchanged. */
+   its name and its default ("dark") are unchanged, so the bytes are unchanged.
 
-import type { BenchState, Metric, PanelId, Scale, SortDir, Tab, ValueMode } from './state';
+   Three slots came with object storage — `st` (storage), `m` (measure) and
+   `pr` (price sheet). They are put after every older slot and omitted at their
+   defaults, so a link minted before them keeps both its bytes and its view. */
+
+import type {
+  BenchState,
+  Measure,
+  Metric,
+  PanelId,
+  Scale,
+  SortDir,
+  StorageView,
+  Tab,
+  ValueMode,
+} from './state';
 import { DEFAULT_SORT_ROW, HIDEABLE_PANELS } from './state';
 
 /** Mirrors @serenedb/ui's `Theme`, without importing it into a pure module. */
@@ -45,6 +59,8 @@ export interface CodecEnv {
   systems: readonly string[];
   /** Every `query_tags[].task`; unknown categories are dropped on restore. */
   qTasks: readonly string[];
+  /** Price sheet ids — `priceSheets[0]` is the encoding default. */
+  priceSheets: readonly string[];
 }
 
 /** The decoded `?s=` payload. Short keys, `v` is the format version. */
@@ -115,6 +131,10 @@ export function shortState(state: BenchState, env: CodecEnv, theme: ThemeName): 
   put('th', theme, 'dark');
   put('x', state.max ? 1 : 0, 0);
   put('p', csv(state.hiddenPanels), '');
+  put('st', state.storage, 'local');
+  put('m', state.measure, 'time');
+  const defaultPrices = env.priceSheets[0] ?? null;
+  put('pr', state.prices ?? defaultPrices, defaultPrices);
   return compact;
 }
 
@@ -158,6 +178,9 @@ const FIELDS: Record<string, string> = {
   theme: 'th',
   expanded: 'x',
   hide: 'p',
+  storage: 'st',
+  measure: 'm',
+  prices: 'pr',
 };
 
 /**
@@ -193,6 +216,19 @@ export function restoreUrlState(
     if (typeof dataset === 'string' && env.datasets.includes(dataset)) patch.dataset = dataset;
     patch.tab = oneOf<Tab>('view', ['table', 'charts'], initial.tab)!;
     patch.metric = oneOf<Metric>('run', ['cold', 'hot'], initial.metric)!;
+    patch.measure = oneOf<Measure>(
+      'measure',
+      ['time', 'requests', 'read', 'cost'],
+      initial.measure,
+    )!;
+    patch.storage = oneOf<StorageView>(
+      'storage',
+      ['local', 's3-local', 's3-remote', 'all'],
+      initial.storage,
+    )!;
+    const prices = get('prices');
+    patch.prices =
+      typeof prices === 'string' && env.priceSheets.includes(prices) ? prices : initial.prices;
     patch.valueMode = oneOf<ValueMode>('cells', ['relative', 'sec', 'ms'], initial.valueMode)!;
     patch.scale = oneOf<Scale>('scale', ['log', 'linear'], initial.scale)!;
     patch.activeQTasks = new Set(split('categories').filter((t) => env.qTasks.includes(t)));
