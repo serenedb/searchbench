@@ -403,11 +403,15 @@ run_one_query() {
         results+=("$timing")
 
         # A capped try won't get faster on retry; don't burn TRIES * cap. Pad
-        # remaining tries with the cap (keeps SEARCHBENCH_TRIES entries, renders
-        # as timed-out) and stop. Triggered by any try.
+        # remaining tries with the warm cap (keeps SEARCHBENCH_TRIES entries,
+        # renders as timed-out) and stop. Triggered by any try. Uncapped warm
+        # tries are padded with null: there is no cap they hit, and a 0 would
+        # read as an answer.
         if [[ "$rows" == "timeout" ]]; then
+            local pad="$SEARCHBENCH_QUERY_TIMEOUT"
+            [[ "${pad:-0}" -gt 0 ]] || pad=null
             while (( ${#results[@]} < SEARCHBENCH_TRIES )); do
-                results+=("$SEARCHBENCH_QUERY_TIMEOUT")
+                results+=("$pad")
             done
             warn "Q${qnum}: cap hit on try ${i} — skipping the remaining tries"
             break
