@@ -15,8 +15,9 @@ itself (user agent searchbench-driver) are left out of the windows and counted
 apart. Per window: requests by cost class and by operation, bytes to and from
 the store, errors and their status codes, distinct objects, ranged reads, the
 store's time to first byte and to response, and the most requests in flight at
-once. The archive keeps the run's log entries of the bucket, so later metrics
-need no rerun. Prints one JSON object.
+once. A load or settle the run did not have (an adapter without ./settle) is
+null, not a window of zeros. The archive keeps the run's log entries of the
+bucket, so later metrics need no rerun. Prints one JSON object.
 """
 import bisect
 import csv
@@ -246,6 +247,10 @@ def main(timeline, log_dir, bucket, prefix, archive=None, source=minio_source):
 
     tries = tries_of(events)
     result = {k: w.out() for k, w in named.items()}
+    present = {w[2] for w in wins}
+    for k in ('load', 'settle'):
+        if (k,) not in present:
+            result[k] = None
     result.update(driver_requests=driver, audit_entries=entries, logged_by_api=logged)
     result['queries'] = [{'q': q,
                           'start': v['start'].out(),

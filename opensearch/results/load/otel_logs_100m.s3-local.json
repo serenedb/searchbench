@@ -53,27 +53,7 @@
     },
     "peak_inflight": 5
   },
-  "s3_settle": {
-    "requests": {
-      "get": 0,
-      "put": 0,
-      "post": 0,
-      "delete": 0,
-      "list": 0,
-      "head": 0,
-      "other": 0
-    },
-    "by_api": {},
-    "bytes_in": 0,
-    "bytes_out": 0,
-    "errors": 0,
-    "status": {},
-    "objects": 0,
-    "ranged": 0,
-    "ttr_ms": null,
-    "ttfb_ms": null,
-    "peak_inflight": 0
-  },
+  "s3_settle": null,
   "resources_load": {
     "cpu_ms": 13742072.472,
     "read_bytes": 13025280,

@@ -101,6 +101,13 @@ class AccountTest(unittest.TestCase):
         self.assertEqual((r['settle']['requests']['put'], r['settle']['bytes_in']), (1, 5))
         self.assertEqual(r['between']['requests']['put'], 0)
 
+    def test_a_run_without_a_settle_step_has_no_settle_window(self):
+        events = [(0, 'run_start'), (1, 'load_start'), (10, 'load_end'), (11, 'run_end')]
+        r = self.run_account(events, [entry(5, 'PutObject', obj='k/a')])
+        self.assertEqual(r['load']['requests']['put'], 1)
+        self.assertIsNone(r['settle'], 'not a measured zero')
+        self.assertIsNone(self.run_account([(0, 'run_start'), (1, 'run_end')], [])['load'])
+
     def test_another_prefix_in_the_bucket_is_another_runs(self):
         events = [(0, 'run_start'), (1, 'load_start'), (10, 'load_end'), (11, 'run_end')]
         entries = [
