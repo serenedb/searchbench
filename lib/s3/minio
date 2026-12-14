@@ -12,6 +12,7 @@
 #   lib/s3/minio env      print the SEARCHBENCH_S3_* settings as export lines
 #   lib/s3/minio drain    wait until the audit log has stopped growing
 #   lib/s3/minio requests print MinIO's own count of the S3 requests it served
+#   lib/s3/minio requests-by-api  the same per S3 operation, once it holds still
 #   lib/s3/minio stop
 set -euo pipefail
 
@@ -90,15 +91,17 @@ ensure() {
     fi
     if ! alive "$DIR/minio.pid"; then
         log "starting on 127.0.0.1:${SEARCHBENCH_MINIO_PORT}, data in $DIR/data"
-        daemon "$DIR/minio.pid" "$DIR/minio.log" env \
-            MINIO_ROOT_USER="$MINIO_ROOT_USER" MINIO_ROOT_PASSWORD="$MINIO_ROOT_PASSWORD" \
-            MINIO_BROWSER=off MINIO_PROMETHEUS_AUTH_TYPE=public \
-            MINIO_AUDIT_WEBHOOK_ENABLE_searchbench=on \
-            MINIO_AUDIT_WEBHOOK_ENDPOINT_searchbench="http://127.0.0.1:${SEARCHBENCH_MINIO_AUDIT_PORT}/" \
-            MINIO_AUDIT_WEBHOOK_QUEUE_DIR_searchbench="$DIR/audit-queue" \
-            MINIO_AUDIT_WEBHOOK_BATCH_SIZE_searchbench=1000 \
-            MINIO_AUDIT_WEBHOOK_QUEUE_SIZE_searchbench=1000000 \
-            "$BIN" server "$DIR/data" --address "127.0.0.1:${SEARCHBENCH_MINIO_PORT}"
+        # Exported, not passed to env: every user can read a command line.
+        (
+            export MINIO_ROOT_USER MINIO_ROOT_PASSWORD
+            export MINIO_BROWSER=off MINIO_PROMETHEUS_AUTH_TYPE=public
+            export MINIO_AUDIT_WEBHOOK_ENABLE_searchbench=on
+            export MINIO_AUDIT_WEBHOOK_ENDPOINT_searchbench="http://127.0.0.1:${SEARCHBENCH_MINIO_AUDIT_PORT}/"
+            export MINIO_AUDIT_WEBHOOK_QUEUE_DIR_searchbench="$DIR/audit-queue"
+            export MINIO_AUDIT_WEBHOOK_BATCH_SIZE_searchbench=1000
+            export MINIO_AUDIT_WEBHOOK_QUEUE_SIZE_searchbench=1000000
+            daemon "$DIR/minio.pid" "$DIR/minio.log" "$BIN" server "$DIR/data" --address "127.0.0.1:${SEARCHBENCH_MINIO_PORT}"
+        )
     fi
     local i
     for i in $(seq 1 60); do
