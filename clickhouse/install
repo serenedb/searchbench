@@ -58,4 +58,5 @@ rm -rf "${CH_DATA_DIR:?}" "$CH_LOG"
 
 # Generated runtime config + stale pid from a Ctrl-C'd previous run can
 # mislead ./start / ./stop; clear them while we're already wiping state.
-rm -f "$CH_CONFIG" "${PWD}/users.xml" "$CH_PID_FILE"
+# users.xml stays: its content never changes, and every storage's server reads it.
+rm -f "$CH_CONFIG" "$CH_PID_FILE"
