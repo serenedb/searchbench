@@ -1,5 +1,5 @@
-/* The numbers above the query rows: what a build cost, once per engine, and
-   what one engine restart costs.
+/* The numbers above the query rows: what a build cost, once per engine, what
+   one engine restart costs, and what the first month costs in all.
 
    A value is a number, null when the run did not record it, or `NA` when it
    cannot exist for the row's storage — a local engine has no bucket and sends
@@ -26,7 +26,7 @@ import {
   type Measured,
 } from './metrics';
 import { isLocal, type BenchRow } from './rows';
-import { costPerThousand, requestCount, type StoreWindow } from './windows';
+import { costPerThousand, requestCount, type ResourceWindow, type StoreWindow } from './windows';
 
 export interface SummaryValue {
   get: (r: BenchRow, sheet: PriceSheet, measure: Measure) => Measured;
@@ -122,11 +122,45 @@ export function engineStart(r: BenchRow, sheet: PriceSheet, measure: Measure): M
   return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
 }
 
+/** Bytes the engine wrote to its own disk during the load and the settle: an
+    index built there before it goes to the bucket shows here, however small the
+    disk it keeps afterwards. Null without the container's counters. */
+export function loadWrites(r: BenchRow): number | null {
+  const ws = [r.resources_load, r.resources_settle].filter((w): w is ResourceWindow => !!w);
+  return ws.length ? ws.reduce((n, w) => n + w.write_bytes, 0) : null;
+}
+
+/** The parts of the first month's cost: a month of storage, the load's and the
+    settle's requests once, one engine start and 1,000 cold queries at the mean
+    cold try over all the run's queries. A local engine has no requests to pay. */
+export function firstMonthParts(
+  r: BenchRow,
+  sheet: PriceSheet,
+): { storage: number | null; load: number | null; start: number | null; queries: number | null } {
+  const storage = storageCost(r, sheet);
+  if (isLocal(r)) return { storage, load: 0, start: 0, queries: 0 };
+  const start = engineStart(r, sheet, 'cost');
+  return {
+    storage,
+    load: loadCost(r, sheet),
+    start: typeof start === 'number' ? start / 1000 : null,
+    queries: queryCost(r, Object.keys(r.byId ?? {}), sheet),
+  };
+}
+
+/** USD for the first month, the sum of `firstMonthParts`; null when one of
+    them was not recorded. */
+export function firstMonthCost(r: BenchRow, sheet: PriceSheet): number | null {
+  const parts = Object.values(firstMonthParts(r, sheet));
+  return parts.every((p): p is number => typeof p === 'number') ? parts.reduce((a, b) => a + b, 0) : null;
+}
+
 export const SUMMARY = {
   load: { get: (r) => positive(r.load_time), unit: () => RESOLUTION },
   settle: { get: (r) => recorded(r.settle_time), unit: () => RESOLUTION },
   size: { get: (r) => positive(r.data_size), unit: () => PAGE },
   bucket: { get: store((r) => recorded(r.object_size)), unit: () => PAGE },
+  'load-writes': { get: loadWrites, unit: () => PAGE },
   'load-requests': { get: store((r) => requests(r.s3_load)), unit: () => 1 },
   'load-bytes': { get: store((r) => traffic(r.s3_load)), unit: () => PAGE },
   'settle-requests': { get: store((r) => requests(r.s3_settle)), unit: () => 1 },
@@ -138,6 +172,10 @@ export const SUMMARY = {
   'load-cost': {
     get: (r, sheet) => (isLocal(r) ? NA : loadCost(r, sheet)),
     unit: (sheet) => sheet.class_b.usd / 1000,
+  },
+  'total-cost': {
+    get: firstMonthCost,
+    unit: (sheet) => (PAGE / BYTES_PER_GB) * Math.min(sheet.storage.usd, sheet.local_disk.usd),
   },
   start: { get: engineStart, unit: (sheet, measure) => measureUnit(measure, sheet) },
 } satisfies Record<string, SummaryValue>;

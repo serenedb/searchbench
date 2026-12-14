@@ -6,7 +6,10 @@ const {
   DEFAULT_TIMEOUT_CAP, NA, capOf, cellStore, coverageMap, diskRead, fastestForQuery, geomeanMap, isTimeout,
   measureUnit, measureValue, metricValue, rankScoreMap, ratioOf, timedOut, tryIndex,
 } = loadSource('shared/lib/metrics.ts');
-const { SUMMARY, engineStart, engineStartDiskRead, engineStarts, loadCost, queryCost, storageCost } = loadSource('shared/lib/summary.ts');
+const {
+  SUMMARY, engineStart, engineStartDiskRead, engineStarts, firstMonthCost, firstMonthParts, loadCost, loadWrites, queryCost,
+  storageCost,
+} = loadSource('shared/lib/summary.ts');
 const { classACount, classBCount, costPerThousand, requestCount } = loadSource('shared/lib/windows.ts');
 const { BYTES_PER_GB, PRICE_SHEETS, priceSheet } = loadSource('shared/config/prices.ts');
 const { engineOf, storageOf } = loadSource('shared/lib/rows.ts');
@@ -214,6 +217,29 @@ test('request cost: the mean cold try\'s dollars per 1,000 over the answered que
   near(queryCost(s3, ['Q1', 'Q2', 'Q3'], aws), measureValue(s3, 'Q1', at('cold', 'cost', 'aws')),
     'Q2 timed out and Q3 has no cold try');
   assert.equal(queryCost(local, ['Q1'], aws), null);
+});
+
+test('the first month: a month of storage, the load once, one engine start and 1,000 cold queries', () => {
+  const aws = priceSheet('aws');
+  const GiB = 2 ** 30;
+  const built = { ...s3, data_size: 2 * GiB, object_size: 8 * GiB, s3_load: sw({ put: 100, get: 10 }), s3_settle: sw({ put: 20 }) };
+  const p = firstMonthParts(built, aws);
+  near(p.storage, storageCost(built, aws));
+  near(p.load, loadCost(built, aws));
+  near(p.start, engineStart(built, aws, 'cost') / 1000, 'one restart, not a thousand');
+  near(p.queries, queryCost(built, Object.keys(built.byId), aws), 'every query of the run, whatever is on screen');
+  near(firstMonthCost(built, aws), p.storage + p.load + p.start + p.queries);
+  const disk = { ...local, data_size: GiB };
+  near(firstMonthCost(disk, aws), storageCost(disk, aws), 'a local engine pays for its disk only');
+  assert.equal(firstMonthCost({ ...remote, data_size: GiB, object_size: GiB }, aws), null, 'requests not counted, no total');
+  assert.equal(firstMonthCost({ ...built, data_size: 0 }, aws), null, 'no size, no total');
+});
+
+test('load disk writes: what the load and the settle wrote to the engine\'s own disk', () => {
+  const ww = (write) => ({ cpu_ms: 1, read_bytes: 0, write_bytes: write, read_ios: 0, write_ios: 0 });
+  assert.equal(loadWrites({ ...local, resources_load: ww(7), resources_settle: ww(3) }), 10);
+  assert.equal(loadWrites({ ...local, resources_load: ww(7) }), 7, 'no settle step');
+  assert.equal(loadWrites(local), null, 'no container counters');
 });
 
 test('every price carries its source and the day it was read', () => {

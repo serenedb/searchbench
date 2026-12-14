@@ -48,6 +48,13 @@ charts from seconds into object-store requests, bytes read from storage, or
 request dollars per 1,000 queries. A cell counts its try alone: the engine
 restart before a cold try is the **Engine start** row's, the mean restart under
 the same measure (its seconds come from the results' optional `start_time`).
+**Load disk writes** is what the load and the settle wrote to the engine's own
+disk, from its container's counters: an engine that builds its index locally
+before it uploads it shows it there, however small the disk it keeps. **Total,
+first month** adds a month of storage (local disk and bucket), the load's and
+the settle's requests, one engine start and 1,000 cold queries at the run's mean
+cold try, at the selected prices; a local engine pays for its disk only, and an
+engine whose requests were not counted has no total.
 The query panel breaks the selected query down by window and by S3 operation,
 each with its billing class, for every engine on screen; a Load, Settle or
 Engine start cell of an s3 engine opens the same table for that part of the
@@ -70,22 +77,26 @@ ClickBench's summary is:
   engine's per-query ratios to the best answer, 10 ms (ten of the measure's
   unit) added to both sides, over the visible queries some engine answered. A
   query the engine did not answer (unsupported, failed, killed at the cap, not
-  recorded) counts at twice the largest of 300 s (time only), the engine's own
-  largest number in the run and the largest answer any engine gave the query.
-  The bar reads the score and the visible queries answered; the tooltip names
-  the ones run but not answered and the ones not supported. The table's
-  Geomean row keeps leaving unanswered queries out.
+  recorded) counts at twice the larger of 300 s and the engine's slowest answer
+  in the run, ClickBench's rule; the other measures have no 300 s, so there it
+  counts at twice the largest answer any engine gave the visible queries, and at
+  least ten of the measure's unit. An engine with no number under the measure
+  is left out. The bar reads the score and the visible queries answered; the
+  tooltip names the ones run but not answered and the ones not supported. The
+  table's Geomean row keeps leaving unanswered queries out.
 - **combined**, by time: 60% hot, 20% cold, 10% load time and 10% size (local
   disk plus bucket), each as its ratio to the best; the weight of a part an
   engine lacks goes to the rest.
 
 Each ranking row names the engine's version and run date, and its name links
 to the results file it was built from. The per-query chart follows, then load
-time, local disk and bucket, smallest first, each value with its ratio to the
-best; with an s3 engine on screen also the request cost (dollars per 1,000
-cold queries, the mean over the queries answered) and storage per month (local
-disk, plus the bucket for s3 engines). Pointing at an engine in any list fades
-the others in every list and in the per-query chart.
+time, local disk, bucket and the load's disk writes, smallest first, each value
+with its ratio to the best; the engine start, one restart before a cold try
+under the selected measure; and with an s3 engine on screen also the request
+cost (dollars per 1,000 cold queries, the mean over the queries answered),
+storage per month (local disk, plus the bucket for s3 engines) and the first
+month's total. Pointing at an engine in any list fades the others in every list
+and in the per-query chart.
 
 ## Refresh results
 

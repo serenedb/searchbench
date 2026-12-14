@@ -18,10 +18,10 @@
 
    The original's two summary rows, load time and on-disk size (now "Local
    disk"), are always drawn, as they were for results files that carry nothing
-   else. The rows object storage added — settle, bucket, the requests and bytes
-   of the load and the settle, what storage and loading cost — are drawn when
-   an engine on screen has the number, so a view of local engines does not
-   carry six rows of "n/a". Engine start is drawn when an engine on screen
+   else. The rows object storage added — settle, bucket, the load's disk writes,
+   the requests and bytes of the load and the settle, what storage and loading
+   cost, the first month's total — are drawn when an engine on screen has the
+   number, so a view of local engines does not carry rows of "n/a". Engine start is drawn when an engine on screen
    recorded a restart under any measure, so switching the measure does not
    move the rows under the reader. */
 
@@ -53,6 +53,7 @@ import {
   engineStart,
   engineStartDiskRead,
   engineStarts,
+  firstMonthParts,
   loadCost,
   type SummaryKey,
 } from '../../../shared/lib/summary';
@@ -172,6 +173,25 @@ function loadCostTip(r: EngineRow, sheet: PriceSheet): string | null {
   );
 }
 
+function loadWritesTip(r: EngineRow): string | null {
+  const parts = [
+    ['load', r.resources_load],
+    ['settle', r.resources_settle],
+  ] as const;
+  const known = parts.filter(([, w]) => !!w).map(([name, w]) => `${name} ${fmtBytesRead(w!.write_bytes)}`);
+  return known.length ? `written to its own disk: ${known.join(', ')}` : null;
+}
+
+function firstMonthTip(r: EngineRow, sheet: PriceSheet): string {
+  const p = firstMonthParts(r, sheet);
+  const usd = (v: number | null) => (v === null ? 'not recorded' : fmtUsd(v));
+  if (isLocal(r)) return `a month of its local disk ${usd(p.storage)}, no requests · ${sheet.label}`;
+  return (
+    `a month of storage ${usd(p.storage)} + the load's and settle's requests ${usd(p.load)} + ` +
+    `one engine start ${usd(p.start)} + 1,000 cold queries ${usd(p.queries)} · ${sheet.label}`
+  );
+}
+
 function summaryRows(engines: EngineRow[], sheet: PriceSheet, measure: Measure): SummaryRow[] {
   const row = (
     key: SummaryKey,
@@ -212,12 +232,14 @@ function summaryRows(engines: EngineRow[], sheet: PriceSheet, measure: Measure):
         (typeof r.object_count === 'number' ? ` · ${fmtCount(r.object_count)} obj` : ''),
       (r) => (r.s3_provider ? `store: ${r.s3_provider}` : null),
     ),
+    row('load-writes', 'Load disk writes', fmtBytesRead, loadWritesTip),
     row('load-requests', 'Load requests', fmtCount, (r) => requestsTip(r.s3_load)),
     row('load-bytes', 'Load bytes', fmtBytesRead, (r) => bytesTip(r.s3_load)),
     row('settle-requests', 'Settle requests', fmtCount, (r) => requestsTip(r.s3_settle)),
     row('settle-bytes', 'Settle bytes', fmtBytesRead, (r) => bytesTip(r.s3_settle)),
     row('storage-cost', 'Storage $/month', fmtUsd, (r) => storageCostTip(r, sheet)),
     row('load-cost', 'Load + settle cost', fmtUsd, (r) => loadCostTip(r, sheet)),
+    row('total-cost', 'Total, first month', fmtUsd, (r) => firstMonthTip(r, sheet)),
     row(
       'start',
       measure === 'cost' ? 'Engine start $/1k' : 'Engine start',

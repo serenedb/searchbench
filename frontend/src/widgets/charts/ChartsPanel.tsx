@@ -3,7 +3,9 @@
    Same panel as the results table, same head, same ⛶ button — what changes is
    the body: the engine legend, the cold and hot rankings under the selected
    measure, the per-query column chart, and the horizontal bar lists for the
-   scalars a benchmark row also carries (load time, local disk, bucket). The
+   scalars a benchmark row also carries (load time, local disk, bucket, the
+   load's disk writes, request cost, engine start, storage and first-month
+   cost). The
    rankings order engines the way the table's default order does: queries
    supported, then answered, then the geomean. Everything is a function of the
    engines the sidebar left visible and the queries the category filter left
@@ -26,11 +28,11 @@
 import { useState, type Dispatch, type ReactNode } from 'react';
 import { NQ, engineColor, rowsIn, type EngineRow } from '../../entities/results';
 import { priceSheet } from '../../shared/config/prices';
-import { MEASURE_TEXT, fmtBytes, fmtSec, fmtUsd } from '../../shared/lib/format';
+import { MEASURE_TEXT, fmtBytes, fmtMeasure, fmtSec, fmtUsd } from '../../shared/lib/format';
 import { combinedRanking, runRanking } from '../../shared/lib/ranking';
 import { isLocal } from '../../shared/lib/rows';
-import { queryCost, storageCost } from '../../shared/lib/summary';
-import type { BenchAction, BenchState, Metric } from '../../shared/model';
+import { engineStart, firstMonthCost, loadWrites, queryCost, storageCost } from '../../shared/lib/summary';
+import type { BenchAction, BenchState, Measure, Metric } from '../../shared/model';
 import { MaxButton, Panel } from '../../shared/ui';
 import { BarRows, HBars, type HBarsProps, type Hover } from './HBars';
 import { QueryLatencyChart } from './QueryLatencyChart';
@@ -58,6 +60,14 @@ function BarList({ title, sub, ...bars }: { title: string; sub: string } & HBars
 }
 
 const RUNS: readonly Metric[] = ['cold', 'hot'];
+
+/** What one restart before a cold try is worth under each measure. */
+const START_SUB: Record<Measure, string> = {
+  time: 'seconds per restart before a cold try: stop, cache drop, start until the first answer',
+  requests: 'store requests per restart before a cold try',
+  read: 'bytes per restart before a cold try: from the bucket for s3 engines, the disk for local ones',
+  cost: '$ per 1,000 restarts before cold tries',
+};
 
 export interface ChartsPanelProps {
   /** The resolved dataset — `curDataset(state.dataset, DATASETS)`. */
@@ -94,6 +104,12 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
   /* What object storage costs, when an engine on screen has its requests counted. */
   const counted = engines.some((e) => !!e.s3?.length);
   const sheet = priceSheet(state.prices);
+  const startOf = (r: EngineRow) => {
+    const v = engineStart(r, sheet, state.measure);
+    return typeof v === 'number' ? v : null;
+  };
+  const started = engines.some((e) => startOf(e) !== null);
+  const written = engines.some((e) => loadWrites(e) !== null);
   const [hover, setHover] = useState<string | null>(null);
   const hovering = { hover, onHover: setHover };
 
@@ -189,6 +205,17 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
               fmt={(v) => fmtBytes(v)}
             />
           )}
+          {written && (
+            <BarList
+              title="load disk writes"
+              sub="bytes the engine wrote to its own disk while loading and settling · lower is better"
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={loadWrites}
+              fmt={(v) => fmtBytes(v)}
+            />
+          )}
           {counted && (
             <BarList
               title="request cost"
@@ -200,6 +227,19 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
               fmt={fmtUsd}
             />
           )}
+          {started && (
+            <BarList
+              title="engine start"
+              sub={`${START_SUB[state.measure]}${
+                state.measure === 'cost' ? `, at ${sheet.label} prices` : ''
+              } · lower is better`}
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={startOf}
+              fmt={(v) => fmtMeasure(state.measure, v, 'sec')}
+            />
+          )}
           {counted && (
             <BarList
               title="storage $/month"
@@ -208,6 +248,17 @@ export function ChartsPanel({ ds, engines, ids, state, dispatch }: ChartsPanelPr
               log={log}
               {...hovering}
               valueOf={(r) => storageCost(r, sheet)}
+              fmt={fmtUsd}
+            />
+          )}
+          {counted && (
+            <BarList
+              title="total, first month"
+              sub={`a month of storage + the load and settle requests + one engine start + 1,000 cold queries, at ${sheet.label} prices · lower is better`}
+              engines={engines}
+              log={log}
+              {...hovering}
+              valueOf={(r) => firstMonthCost(r, sheet)}
               fmt={fmtUsd}
             />
           )}

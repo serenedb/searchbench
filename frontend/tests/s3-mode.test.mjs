@@ -41,6 +41,7 @@ const ROWS = [
       bytes_in: 2 * GiB,
     }),
     s3_settle: sw(), s3_unlogged: 3, s3_unlogged_by_api: { headobject: 1, getobject: 2 },
+    resources_load: { cpu_ms: 1000, read_bytes: 0, write_bytes: 3 * GiB, read_ios: 0, write_ios: 0 },
     result: [[0.08, 0.01, 0.01], [0.3, 0.2, 0.2]], start_time: [1.5, null],
     s3: [
       {
@@ -107,12 +108,20 @@ test('storage views, measures, prices and the query breakdown render from their 
   const cell = (sys, id) => page.locator(`[data-act="cell"][data-sys="${sys}"][data-id="${id}"]`);
 
   assert.deepEqual(await columns(), ['Alpha', 'Beta'], 'the default view is local storage');
-  assert.deepEqual(await rowKeys(), ['load', 'settle', 'size', 'storage-cost', 'start', 'geomean', 'q:Q01', 'q:Q02']);
+  assert.deepEqual(await rowKeys(),
+    ['load', 'settle', 'size', 'storage-cost', 'total-cost', 'start', 'geomean', 'q:Q01', 'q:Q02']);
 
   await pick('storage', 'all');
   assert.deepEqual(await columns(), ['Alpha', 'Alpha (s3 local)', 'Beta', 'Beta (s3 remote)']);
-  assert.deepEqual((await rowKeys()).slice(0, 12), ['load', 'settle', 'size', 'bucket', 'load-requests',
-    'load-bytes', 'settle-requests', 'settle-bytes', 'storage-cost', 'load-cost', 'start', 'geomean']);
+  assert.deepEqual((await rowKeys()).slice(0, 14), ['load', 'settle', 'size', 'bucket', 'load-writes', 'load-requests',
+    'load-bytes', 'settle-requests', 'settle-bytes', 'storage-cost', 'load-cost', 'total-cost', 'start', 'geomean']);
+  const writes = await cells('load-writes');
+  assert.match(writes[1], /^3\.\d GB$/, 'what the load wrote to its own disk');
+  assert.deepEqual([writes[0], writes[2], writes[3]], ['—', '—', '—'], 'no container counters');
+  const total = await cells('total-cost');
+  assert.equal(total[0], '$0.0800', 'a local engine pays for its disk');
+  assert.match(total[1], /^\$0\.090\d$/, 'a month of storage, the load, one start and 1,000 cold queries');
+  assert.deepEqual(total.slice(2), ['—', '—'], 'no size; a remote store whose requests were not counted');
   assert.deepEqual(await cells('size'), ['1.0 GB', '64.0 MB*', '—', '10.0 MB']);
   assert.deepEqual(await cells('bucket'), ['n/a', '2.0 GB · 10 obj', 'n/a', '3.0 GB · 30 obj']);
   assert.deepEqual(await cells('start'), ['—', '1.50', '—', '3.00'], 'seconds per restart, missing without start_time');
@@ -232,6 +241,10 @@ test('storage views, measures, prices and the query breakdown render from their 
   assert.deepEqual(await page.locator('[data-rank="combined"] .bartxt').allInnerTexts(), ['1.00×']);
   await page.getByText('request cost', { exact: true }).waitFor();
   await page.getByText('storage $/month', { exact: true }).waitFor();
+  for (const list of ['load disk writes', 'engine start', 'total, first month']) {
+    await page.getByText(list, { exact: true }).waitFor();
+  }
+  assert.ok((await page.getByText('0.5 · 1.00×', { exact: true }).count()) >= 1, 'requests per restart, the mean of 1 and 0');
 
   await pick('storage', 'all');
   const bar = page.locator('[title="Alpha (s3 local) · Q01: 2 requests"]');
