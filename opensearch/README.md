@@ -53,3 +53,9 @@ The node has the `warm` role, which serves such indexes through a file cache of
 `SEARCHBENCH_S3_CACHE_GIB`; a restart keeps the cache, and it is emptied before
 every cold try. The mounted index is read-only, and is not force-merged before
 the snapshot, as the local index is not.
+
+`repository-s3` sets a canned ACL on every object it uploads (`canned_acl`, `private`
+when unset), and has no setting to leave it out. A Cloud Storage bucket with uniform
+bucket-level access, the default for new buckets, refuses any object ACL with
+`400 Invalid argument`, so the repository cannot even be registered there: an s3 remote
+run on Cloud Storage needs a bucket with fine-grained access control.
