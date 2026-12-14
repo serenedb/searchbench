@@ -135,6 +135,8 @@ def objects(prefix):
         if not truncated:
             return
         token = text(root, 'NextContinuationToken')
+        if not token:
+            sys.exit(f's3tool: list {prefix}: a truncated page without NextContinuationToken would repeat forever')
 
 
 def uploads(prefix):
@@ -149,8 +151,10 @@ def uploads(prefix):
             yield text(item, 'Key'), text(item, 'UploadId')
         if not truncated:
             return
-        markers = {'key-marker': text(root, 'NextKeyMarker') or '',
-                   'upload-id-marker': text(root, 'NextUploadIdMarker') or ''}
+        key = text(root, 'NextKeyMarker')
+        if not key:
+            sys.exit(f's3tool: list uploads under {prefix}: a truncated page without NextKeyMarker would repeat forever')
+        markers = {'key-marker': key, 'upload-id-marker': text(root, 'NextUploadIdMarker') or ''}
 
 
 def mkbucket():

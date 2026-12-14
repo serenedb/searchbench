@@ -70,6 +70,22 @@ class S3ToolTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             list(s3tool.objects('searchbench/'))
 
+    def test_a_truncated_page_with_nowhere_to_go_next_stops_the_run(self):
+        truncated = (b"<?xml version='1.0'?><ListBucketResult xmlns='" + AWS.encode() + b"'>"
+                     b"<IsTruncated>true</IsTruncated><Contents><Key>searchbench/a</Key><Size>1</Size></Contents>"
+                     b"</ListBucketResult>")
+        s3tool.request = Store({('GET', 'list'): [(200, truncated), (200, truncated)]})
+        with self.assertRaises(SystemExit):
+            list(s3tool.objects('searchbench/'))
+        self.assertEqual(len(s3tool.request.calls), 1, 'not the first page again')
+        pending = (b"<?xml version='1.0'?><ListMultipartUploadsResult xmlns='" + GCS.encode() + b"'>"
+                   b"<IsTruncated>true</IsTruncated><Upload><Key>searchbench/p</Key><UploadId>u</UploadId></Upload>"
+                   b"</ListMultipartUploadsResult>")
+        s3tool.request = Store({('GET', 'uploads'): [(200, pending), (200, pending)]})
+        with self.assertRaises(SystemExit):
+            list(s3tool.uploads('searchbench/'))
+        self.assertEqual(len(s3tool.request.calls), 1)
+
     def test_wipe_deletes_the_objects_and_aborts_unfinished_uploads(self):
         s3tool.request = Store({
             ('GET', 'list'): [(200, page(GCS, [('searchbench/a', 3)]))],
