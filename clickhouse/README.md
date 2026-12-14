@@ -41,9 +41,12 @@ SEARCHBENCH_DATASET=otel_logs_100k ./benchmark.sh
 | `CH_IMAGE` / `CH_CONTAINER` | `clickhouse/clickhouse-server:26.11.13.2` / `searchbench-clickhouse` (s3: `searchbench-clickhouse-s3`, s3 remote: `searchbench-clickhouse-s3-remote`) | docker backend |
 | `CLICKHOUSE_BIN` | `./clickhouse` | binary backend |
 | `CH_HOST` / `CH_TCP_PORT` / `CH_HTTP_PORT` | `127.0.0.1` / `9000` / `8123` (s3: `9100` / `8133`, s3 remote: `9110` / `8143`) | server endpoint |
-| `CH_DATA_DIR` | `./clickhouse_data` (s3: `./clickhouse_data_s3`) | datadir; the binary backend logs next to it |
+| `CH_DATA_DIR` | `./clickhouse_data` (s3: `./clickhouse_data_s3`, s3 remote: `./clickhouse_data_s3_remote`) | datadir; the binary backend logs next to it |
 | `CH_LOAD_WORKERS` | `min(nproc,4)` | parallel parquet INSERTs |
 | `CH_INDEX_SETTING` | `enable_full_text_index=1` | text-index session flag |
+
+The values in parentheses are fixed: the variables set the local server only,
+so an s3 run never loads into it.
 
 `CH_INDEX_SETTING` is the only version-sensitive knob — override if a
 non-26.x build names the flag differently.

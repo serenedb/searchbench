@@ -85,5 +85,8 @@ flag this one query; it is expected.
 | `SERENED_DATA_DIR` | `serenedb/serened_data` (s3: `serened_data_s3`, s3 remote: `serened_data_s3_remote`) | data dir (docker: bind-mounted at `/var/lib/serenedb`); wiped by `./install` |
 | `PGPORT` | `5499` (s3: `5498`, s3 remote: `5497`) | pg-wire host port |
 
+The values in parentheses are fixed: the variables set the local server only,
+so an s3 run never loads into it.
+
 Schema + indexed expression in [`create.sql`](create.sql);
 workload in [`queries.sql`](queries.sql).

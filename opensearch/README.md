@@ -32,6 +32,9 @@ memlock=-1:-1` automatically.
 | `OS_IMAGE` | the upstream image (s3: `searchbench-opensearch-s3:3.10.1`, which `./install` builds) | image the server runs |
 | `OS_CONTAINER` | `searchbench-os` (s3: `searchbench-os-s3`, s3 remote: `searchbench-os-s3-remote`) | container |
 
+The values in parentheses are fixed: the variables set the local server only,
+so an s3 run never loads into it or wipes its data.
+
 Index mapping in [`config/index_mapping.json`](config/index_mapping.json)
 (same v3+positions shape as `elastic/`); workload in
 [`queries.dsl`](queries.dsl). Ingest is the same vendored TextBench
