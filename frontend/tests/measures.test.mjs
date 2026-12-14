@@ -140,7 +140,7 @@ test('a try killed at the cap is never a row\'s best, and a padded hot try is su
   };
   assert.equal(fastestForQuery([killed, answered], 'Q1', cold), 1000, 'the kill read less because it stopped early');
   assert.equal(geomeanMap([killed, answered], ['Q1'], cold).get('answered'), 1);
-  assert.equal(fastestForQuery([killed], 'Q1', cold), 10, 'with no answer, the kill is the only number');
+  assert.equal(fastestForQuery([killed], 'Q1', cold), null, 'a kill is no answer, so no engine has the best one');
   const hot = at('hot', 'requests');
   assert.equal(measureValue(killed, 'Q1', hot), null, 'a padded hot try has no window');
   const cov = coverageMap([killed, answered], ['Q1'], hot);
@@ -168,9 +168,38 @@ test('rankings sort by ClickBench\'s score: a query not answered counts at twice
   const [first, , last] = runRanking([b, c, a], ids, at('hot', 'time'));
   assert.deepEqual([first.note, first.href], ['1.0 · 2026-12-01', 'https://github.com/serenedb/searchbench/blob/main/a/results/a.json']);
   assert.equal(last.href, undefined);
-  assert.match(last.title, /counted at 2× the larger of 300 s and its slowest try .* answered 1 of 2, 1 run but not answered$/);
+  assert.match(last.title, /counted at 2× the larger of 300 s and its slowest answer .* answered 1 of 2, 1 run but not answered$/);
   assert.deepEqual(runRanking([a, s3], ['Q1'], at('cold', 'requests')).map((x) => x.name), ['Engine (s3 local)'],
     'a local engine has no requests to rank');
+  assert.deepEqual(runRanking([s3, remote, local, a], ['Q1'], at('cold', 'read')).map((x) => x.name),
+    ['Engine (s3 local)', 'Engine'], 'an engine with no number under the measure has nothing to rank by');
+
+  // ClickBench's rule: twice the larger of 300 s and the engine's own slowest answer.
+  const capped = (system, result) => ({
+    system, result, byId: { Q1: 0, Q2: 1 }, query_timeout: 600, cold_timeout: 600,
+  });
+  const killedOnQ1 = capped('killed', [[600, null, null], [1, 1, 1]]);
+  const slowOnQ1 = capped('slow', [[10, 1, 1], [1, 1, 1]]);
+  near(rankScoreMap([killedOnQ1, slowOnQ1], ids, at('cold', 'time')).get('killed'),
+    Math.sqrt((0.01 + 600) / (0.01 + 10)), 'a try killed at the 600 s cap is no answer to raise the floor with');
+  const longOnQ1 = capped('long', [[400, 1, 1], [1, 1, 1]]);
+  const skipsQ1 = capped('skips', [[null, null, null], [1, 1, 1]]);
+  near(rankScoreMap([longOnQ1, skipsQ1], ids, at('cold', 'time')).get('skips'),
+    Math.sqrt((0.01 + 600) / (0.01 + 400)), 'another engine\'s slow answer does not raise it either');
+
+  // Without 300 s: twice the largest answer, at least ten of the unit, so a missing query costs something.
+  const zeroHot = (system, q2) => ({
+    system, storage: 's3-local', result: [[0.5, 0.1, 0.1], q2 ? [0.5, 0.1, 0.1] : [null, null, null]],
+    byId: { Q1: 0, Q2: 1 },
+    s3: [{ start: sw(), tries: [sw({ get: 4 }), sw(), sw()], after: sw() },
+      { start: sw(), tries: [sw({ get: 4 }), sw(), sw()], after: sw() }],
+  });
+  const both = zeroHot('both', true);
+  const one = zeroHot('one', false);
+  near(rankScoreMap([both, one], ids, at('hot', 'requests')).get('one'), Math.sqrt((10 + 2 * 10) / (10 + 0)));
+  assert.deepEqual(runRanking([one, both], ids, at('hot', 'requests')).map((x) => x.name), ['both', 'one']);
+  near(rankScoreMap([both, one], ids, at('cold', 'requests')).get('one'), Math.sqrt((10 + 2 * 10) / (10 + 4)),
+    'the largest answer, 4 requests, is under the floor of 10');
 
   const combined = combinedRanking([b, c, a], ids, null);
   assert.deepEqual(combined.map((x) => [x.name, x.text]), [['A', '1.25×'], ['B', '31.39×'], ['C', '98.14×']]);

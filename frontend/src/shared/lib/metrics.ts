@@ -152,17 +152,9 @@ export function measureUnit(measure: Measure, sheet: PriceSheet): number {
 
 /** Lowest number any engine in `list` posted for `id` under the measure, over
     the tries that answered: a killed try's requests and bytes stop short, so
-    they would undercut every answer. With no answer, the lowest of the kills. */
+    they would undercut every answer. Null when no engine answered. */
 export function fastestForQuery(list: BenchRow[], id: string, opts: MeasureOpts): number | null {
-  let answered: number | null = null;
-  let any: number | null = null;
-  for (const r of list) {
-    const v = measureValue(r, id, opts);
-    if (typeof v !== 'number') continue;
-    if (any === null || v < any) any = v;
-    if (!timedOut(r, id, opts.metric) && (answered === null || v < answered)) answered = v;
-  }
-  return answered ?? any;
+  return answerRange(list, id, opts)[0];
 }
 
 /** The lowest and the highest answer any engine in `list` gave `id` under the
@@ -180,7 +172,7 @@ function answerRange(list: BenchRow[], id: string, opts: MeasureOpts): [number |
 }
 
 /** ClickBench's summary: a query without an answer counts at twice the larger
-    of 300 s and the slowest number around it. */
+    of 300 s and the engine's slowest answer. */
 export const MISSING_PENALTY = 2;
 export const MISSING_FLOOR_S = 300;
 
@@ -189,9 +181,12 @@ export const MISSING_FLOOR_S = 300;
  * engine answered, the geomean of the engine's ratio to the best answer, ten of
  * the measure's unit added to both sides (10 ms, as ClickBench). A query the
  * engine did not answer — unsupported, failed, timed out, not recorded —
- * counts at `MISSING_PENALTY` times the largest of 300 s (time only), the
- * engine's own largest number in the run, and the largest answer any engine
- * gave the query. Null where the measure does not apply to the engine.
+ * counts at `MISSING_PENALTY` times the larger of 300 s and the engine's
+ * slowest answer in the run (ClickBench's rule); under the other measures,
+ * which have no 300 s, at `MISSING_PENALTY` times the largest answer any engine
+ * gave any of the queries, and at least ten of the measure's unit, so a missing
+ * query always costs more than the best answer. Null where the measure does not
+ * apply to the engine.
  */
 export function rankScoreMap(
   list: BenchRow[],
@@ -200,27 +195,28 @@ export function rankScoreMap(
 ): Map<string, number | null> {
   const smooth = 10 * measureUnit(opts.measure, priceSheet(opts.prices));
   const ranges = ids.map((id) => answerRange(list, id, opts));
+  const largest = Math.max(smooth, ...ranges.map(([, hi]) => hi ?? 0));
   const out = new Map<string, number | null>();
   for (const r of list) {
     if (!measureApplies(r, opts.measure)) {
       out.set(r.system, null);
       continue;
     }
-    let own = opts.measure === 'time' ? MISSING_FLOOR_S : 0;
-    for (const id of Object.keys(r.byId ?? {})) {
-      const v = measureValue(r, id, opts);
-      if (typeof v === 'number' && v > own) own = v;
+    let missing = largest;
+    if (opts.measure === 'time') {
+      missing = MISSING_FLOOR_S;
+      for (const id of Object.keys(r.byId ?? {})) {
+        const v = measureValue(r, id, opts);
+        if (typeof v === 'number' && !timedOut(r, id, opts.metric) && v > missing) missing = v;
+      }
     }
     let sum = 0;
     let k = 0;
     ids.forEach((id, i) => {
-      const [best, worst] = ranges[i];
+      const best = ranges[i][0];
       if (best === null) return;
       const v = measureValue(r, id, opts);
-      const x =
-        typeof v === 'number' && !timedOut(r, id, opts.metric)
-          ? v
-          : MISSING_PENALTY * Math.max(own, worst ?? 0);
+      const x = typeof v === 'number' && !timedOut(r, id, opts.metric) ? v : MISSING_PENALTY * missing;
       sum += Math.log((smooth + x) / (smooth + best));
       k++;
     });

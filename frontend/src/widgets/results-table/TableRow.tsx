@@ -258,7 +258,7 @@ export function TableRow({
               ...ring,
             }}
           >
-            {timedOut ? '💀 ' + text : text}
+            {timedOut ? (valueMode === 'relative' && ratio === null ? '💀' : '💀 ' + text) : text}
           </div>
         );
       })}

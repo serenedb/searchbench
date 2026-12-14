@@ -146,15 +146,18 @@ function byValue(a: RankItem, b: RankItem): number {
   return a.name.localeCompare(b.name);
 }
 
-/** A run's ranking by `rankScoreMap`, best first, over the engines the measure applies to. */
+/** A run's ranking by `rankScoreMap`, best first, over the engines with a
+    number under the measure: one that recorded none has nothing to rank by. */
 export function runRanking(list: BenchRow[], ids: readonly string[], opts: MeasureOpts): RankItem[] {
-  const rows = list.filter((r) => measureApplies(r, opts.measure));
+  const rows = list.filter(
+    (r) => measureApplies(r, opts.measure) && ids.some((id) => typeof measureValue(r, id, opts) === 'number'),
+  );
   const cov = coverageMap(rows, ids, opts);
   const score = rankScoreMap(rows, ids, opts);
   const missing =
     opts.measure === 'time'
-      ? `${MISSING_PENALTY}× the larger of ${MISSING_FLOOR_S} s and its slowest try`
-      : `${MISSING_PENALTY}× the largest number it or any engine posted for the query`;
+      ? `${MISSING_PENALTY}× the larger of ${MISSING_FLOOR_S} s and its slowest answer`
+      : `${MISSING_PENALTY}× the largest answer any engine gave these queries`;
   return rows
     .map((r) => {
       const c = cov.get(r.system) ?? { supported: 0, completed: 0 };
