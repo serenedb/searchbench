@@ -41,15 +41,19 @@ SELECT
     logattributes as LogAttributes
 FROM read_parquet(:'parquet_glob');
 
--- s3 storage: the table's files go to the tablespace on the bucket (./load).
+-- s3 storage: the table's files go to the tablespace on the bucket (./load),
+-- in larger row groups and segments, which take fewer requests per query.
+\set storage_options ''
 \if :{?s3_tablespace}
 SET default_tablespace = :'s3_tablespace';
+\set storage_options ', row_group_size = 1048576, segment_memory_max = 536870912'
 \endif
 
 CREATE TABLE otel_logs_idx
 WITH (
     compaction_interval = 5000,
     optimize_top_k = 'bm25(1.2, 0.75)'
+    :storage_options
 ) AS
 SELECT * FROM otel_logs WHERE false;
 
