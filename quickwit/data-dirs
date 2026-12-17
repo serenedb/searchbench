@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The directory holding the node's local state: the splits and the metastore
+# with local storage; with s3 storage the ingest queues and the indexer's
+# scratch, the splits and the metastore being in the bucket.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
+echo "$QW_DATA_DIR"

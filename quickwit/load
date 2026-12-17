@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${SEARCHBENCH_DATASET:=otel_logs_1b}"
 : "${SEARCHBENCH_DATA_DIR:?SEARCHBENCH_DATA_DIR must be set}"
-: "${QW_PORT:=7280}"; : "${QW_INDEX:=otel_logs}"
+source ./_env.sh
 Q="http://127.0.0.1:${QW_PORT}"
 
 if [[ "${SEARCHBENCH_SKIP_LOAD:-no}" == "yes" ]]; then

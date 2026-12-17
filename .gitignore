@@ -65,6 +65,8 @@ meilisearch/meili-data/
 typesense/ts-data/
 
 quickwit/qw-data/
+quickwit/qw-data-s3/
+quickwit/qw-data-s3-remote/
 ydb/ydb-data/
 ydb/stage/
 clickhouse/clickhouse

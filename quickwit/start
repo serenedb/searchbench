@@ -2,10 +2,7 @@
 # Launch Quickwit container; idempotent via ./check
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${QW_PORT:=7280}"
-: "${QW_DATA_DIR:=${PWD}/qw-data}"
-: "${QW_IMAGE:=quickwit/quickwit:0.9.3}"
-: "${QW_CONTAINER:=searchbench-quickwit}"
+source ./_env.sh
 # Quickwit cancels a search after 30 s (request_timeout_secs and
 # leaf_request_timeout_secs). config/quickwit.yaml reads both from this
 # variable, which follows the driver's per-try caps, so a slow query runs to the
@@ -30,6 +27,25 @@ if docker inspect "$QW_CONTAINER" >/dev/null 2>&1; then
 fi
 if ./check >/dev/null 2>&1; then echo "Quickwit already up on :${QW_PORT}"; exit 0; fi
 
+# s3 storage: the metastore and the splits live under the driver's bucket
+# prefix. Quickwit reads these settings from the environment, so the node config
+# stays the one the local runs use; the keys go in by name only, never on a
+# command line. The split cache stays off (Quickwit's default): no split is
+# copied to local disk, a restart empties the in-memory caches.
+s3_env=()
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    : "${SEARCHBENCH_S3_ENDPOINT:?}" "${SEARCHBENCH_S3_BUCKET:?}" "${SEARCHBENCH_S3_PREFIX:?}"
+    export AWS_ACCESS_KEY_ID="${SEARCHBENCH_S3_ACCESS_KEY_ID:?}"
+    export AWS_SECRET_ACCESS_KEY="${SEARCHBENCH_S3_SECRET_ACCESS_KEY:?}"
+    _root="s3://${SEARCHBENCH_S3_BUCKET}/${SEARCHBENCH_S3_PREFIX}/indexes"
+    s3_env=(-e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY
+            -e "AWS_REGION=${SEARCHBENCH_S3_REGION:-us-east-1}"
+            -e "QW_S3_ENDPOINT=${SEARCHBENCH_S3_ENDPOINT}"
+            -e "QW_S3_FORCE_PATH_STYLE_ACCESS=true"
+            -e "QW_METASTORE_URI=${_root}"
+            -e "QW_DEFAULT_INDEX_ROOT_URI=${_root}")
+fi
+
 if docker inspect "$QW_CONTAINER" >/dev/null 2>&1; then
     docker start "$QW_CONTAINER" >/dev/null
 else
@@ -42,6 +58,8 @@ else
         -e QW_DISABLE_TELEMETRY=1 \
         -e "QW_LISTEN_ADDRESS=0.0.0.0" \
         -e "QW_SEARCH_TIMEOUT_SECS=${QW_SEARCH_TIMEOUT_SECS}" \
+        -e "QW_REST_LISTEN_PORT=${QW_PORT}" \
+        "${s3_env[@]}" \
         -v "${QW_DATA_DIR}:/quickwit/qwdata" \
         -v "${PWD}/config/quickwit.yaml:/quickwit/config/quickwit.yaml:ro" \
         "$QW_IMAGE" run >/dev/null

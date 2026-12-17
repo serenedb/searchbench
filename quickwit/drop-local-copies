@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# s3 storage, node stopped: nothing to drop. Quickwit copies splits to local
+# disk only into its split cache, which is off by default and here; its other
+# caches (fast fields, split footers) are in memory, so the restart before every
+# cold try empties them and the try reads the bucket.
+exit 0
