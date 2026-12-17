@@ -1,0 +1,65 @@
+{
+  "engine": "Quickwit",
+  "dataset": "otel_logs_1b",
+  "build": "",
+  "storage": "s3-local",
+  "engine_version": "v0.9.3",
+  "load_time": 5969.799,
+  "settle_time": null,
+  "data_size": 818225152,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-15",
+  "loaded_by": "queries.dsl",
+  "s3_provider": "minio",
+  "s3_cache_gib": 64,
+  "object_size": 161491779943,
+  "object_count": 2788,
+  "s3_load": {
+    "requests": {
+      "get": 1,
+      "put": 19650,
+      "post": 6,
+      "delete": 0,
+      "list": 0,
+      "head": 597,
+      "other": 0
+    },
+    "by_api": {
+      "GetObject": 1,
+      "HeadObject": 597,
+      "PutObject": 19650,
+      "DeleteMultipleObjects": 6
+    },
+    "bytes_in": 289258626817,
+    "bytes_out": 448303,
+    "errors": 2,
+    "status": {
+      "404": 2
+    },
+    "objects": 6451,
+    "ranged": 0,
+    "ttr_ms": {
+      "p50": 21.678,
+      "p99": 2794.878,
+      "max": 22550.006,
+      "sum": 4219028.808
+    },
+    "ttfb_ms": {
+      "p50": 21.645,
+      "p99": 2794.853,
+      "max": 22549.984
+    },
+    "peak_inflight": 7
+  },
+  "s3_settle": null,
+  "resources_load": {
+    "cpu_ms": 48394354.734,
+    "read_bytes": 47099904,
+    "write_bytes": 1448925630464,
+    "read_ios": 4022,
+    "write_ios": 5881411
+  },
+  "resources_settle": null,
+  "load_mem_peak": 21712293888
+}

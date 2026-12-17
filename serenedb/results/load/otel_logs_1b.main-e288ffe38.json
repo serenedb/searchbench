@@ -1,0 +1,29 @@
+{
+  "engine": "SereneDB",
+  "dataset": "otel_logs_1b",
+  "build": "main-e288ffe38",
+  "storage": "local",
+  "engine_version": "26.12.0",
+  "load_time": 217.584,
+  "settle_time": 74.906,
+  "data_size": 55068196864,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-17",
+  "loaded_by": "queries.sql",
+  "resources_load": {
+    "cpu_ms": 6363335.708,
+    "read_bytes": 37739823104,
+    "write_bytes": 55403819008,
+    "read_ios": 9213824,
+    "write_ios": 222513
+  },
+  "resources_settle": {
+    "cpu_ms": 384978.751,
+    "read_bytes": 1216512,
+    "write_bytes": 19978432512,
+    "read_ios": 297,
+    "write_ios": 80610
+  },
+  "load_mem_peak": 124270997504
+}

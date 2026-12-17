@@ -4,26 +4,26 @@
   "build": "",
   "storage": "local",
   "engine_version": "26.11.13.2",
-  "load_time": 3614.347,
-  "settle_time": 489.557,
-  "data_size": 580762484736,
+  "load_time": 3743.356,
+  "settle_time": 503.519,
+  "data_size": 580781047808,
   "size_rule": "du",
   "os": "Ubuntu 24.04.5 LTS",
-  "date": "2026-12-09",
+  "date": "2026-12-15",
   "loaded_by": "queries.sql",
   "resources_load": {
-    "cpu_ms": 113519457.137,
-    "read_bytes": 521230827520,
-    "write_bytes": 1032280985600,
-    "read_ios": 4619282,
-    "write_ios": 6850346
+    "cpu_ms": 118341867.685,
+    "read_bytes": 412180602880,
+    "write_bytes": 1090542694400,
+    "read_ios": 3631941,
+    "write_ios": 7187016
   },
   "resources_settle": {
-    "cpu_ms": 567985.15,
-    "read_bytes": 7352320,
-    "write_bytes": 287068160,
-    "read_ios": 162,
-    "write_ios": 53666
+    "cpu_ms": 565550.667,
+    "read_bytes": 552960,
+    "write_bytes": 334778368,
+    "read_ios": 11,
+    "write_ios": 62272
   },
-  "load_mem_peak": 121583624192
+  "load_mem_peak": 127849091072
 }
