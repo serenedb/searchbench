@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The docker container the node runs in.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
+echo "$QW_CONTAINER"

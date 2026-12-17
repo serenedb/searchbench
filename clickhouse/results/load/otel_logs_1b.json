@@ -1,11 +1,29 @@
 {
- "engine": "ClickHouse",
- "dataset": "otel_logs_1b",
- "build": "",
- "engine_version": "26.8.2.7",
- "load_time": 400.743,
- "data_size": 179451220292,
- "os": "Ubuntu 24.04.4 LTS",
- "date": "2026-09-17",
- "loaded_by": "queries.sql"
+  "engine": "ClickHouse",
+  "dataset": "otel_logs_1b",
+  "build": "",
+  "storage": "local",
+  "engine_version": "26.11.13.2",
+  "load_time": 365.859,
+  "settle_time": 493.073,
+  "data_size": 57570377728,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-08",
+  "loaded_by": "queries.sql",
+  "resources_load": {
+    "cpu_ms": 11443474.828,
+    "read_bytes": 40499642368,
+    "write_bytes": 101420802048,
+    "read_ios": 350823,
+    "write_ios": 638182
+  },
+  "resources_settle": {
+    "cpu_ms": 190728.032,
+    "read_bytes": 242712576,
+    "write_bytes": 460800000,
+    "read_ios": 2515,
+    "write_ios": 32263
+  },
+  "load_mem_peak": 91845873664
 }

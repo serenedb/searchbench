@@ -303,13 +303,32 @@ default. Quickwit needs no such tuning.
 - **`--ulimit nofile=65535`** is set from the outset, after the typesense
   adapter lost 7.5 hours to descriptor exhaustion presenting as a hang.
 
+## S3 storage
+
+With `SEARCHBENCH_STORAGE=s3` the node keeps its metastore and its splits under
+the driver's bucket prefix, `s3://<bucket>/<prefix>/indexes`, and runs on a
+port, container and data directory of its own: 7290, `searchbench-quickwit-s3`
+and `qw-data-s3` on the box's MinIO, 7300, `searchbench-quickwit-s3-remote` and
+`qw-data-s3-remote` on a remote store. `./start` hands the store to Quickwit
+through its environment (`QW_METASTORE_URI`, `QW_DEFAULT_INDEX_ROOT_URI`,
+`QW_S3_ENDPOINT`, path-style access, `AWS_REGION`, the keys by name), so the node
+config is the one the local runs use. The indexer still stages each split in
+the data directory before uploading it.
+
+- **No local copies of the bucket.** The split cache, the only place Quickwit
+  copies splits to local disk, is off by default; the fast field and split
+  footer caches live in memory. `./drop-local-copies` has nothing to delete, and
+  the restart before every query makes its cold try read the bucket.
+- **Merges keep running during the queries**, as with local storage, so their
+  requests count in the query windows they overlap.
+
 ## Environment
 
 | var | default | meaning |
 |---|---|---|
-| `QW_PORT` | `7280` | HTTP port |
+| `QW_PORT` | `7280` | HTTP port (s3 storage: fixed, see above) |
 | `QW_IMAGE` | `quickwit/quickwit:0.9.3` | pinned image |
-| `QW_CONTAINER` | `searchbench-quickwit` | container name |
-| `QW_DATA_DIR` | `./qw-data` | data path (gitignored) |
+| `QW_CONTAINER` | `searchbench-quickwit` | container name (s3 storage: fixed) |
+| `QW_DATA_DIR` | `./qw-data` | data path, gitignored (s3 storage: fixed) |
 | `QW_INDEX` | `otel_logs` | index id |
 | `QW_SEARCH_TIMEOUT_SECS` | the larger of `SEARCHBENCH_QUERY_TIMEOUT` (60) and `SEARCHBENCH_COLD_TIMEOUT` | search and leaf timeouts |

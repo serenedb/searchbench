@@ -5,10 +5,8 @@
 # process), then fall back to whoever is bound to $CH_TCP_PORT via ss, and
 # finally pkill by the config-file we launch with.
 set -euo pipefail
-
-: "${CH_TCP_PORT:=9000}"
-: "${CH_BACKEND:=docker}"
-: "${CH_CONTAINER:=searchbench-clickhouse}"
+cd "$(dirname "$0")"
+source ./_env.sh
 
 if [[ "$CH_BACKEND" == docker ]]; then
     docker inspect "$CH_CONTAINER" >/dev/null 2>&1 && docker stop --time 30 "$CH_CONTAINER" >/dev/null 2>&1 || true
@@ -36,9 +34,9 @@ pid_from_port() {
     fi
 }
 
-if [[ -f .clickhouse.pid ]]; then
-    kill_pid "$(cat .clickhouse.pid)"
-    rm -f .clickhouse.pid
+if [[ -f "$CH_PID_FILE" ]]; then
+    kill_pid "$(cat "$CH_PID_FILE")"
+    rm -f "$CH_PID_FILE"
 fi
 
 # Belt-and-suspenders: anything still bound to the port must go too --
@@ -47,6 +45,6 @@ pid=$(pid_from_port || true)
 kill_pid "${pid:-}"
 
 # Last resort: our own server invocation, identified by its config file.
-pkill -f "clickhouse server.*config-file=${PWD}/config.xml" 2>/dev/null || true
+pkill -f "clickhouse server.*config-file=${CH_CONFIG}" 2>/dev/null || true
 
 exit 0

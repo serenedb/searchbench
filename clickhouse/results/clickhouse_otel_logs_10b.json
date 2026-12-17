@@ -1,1032 +1,204 @@
 {
- "system": "ClickHouse",
- "version": "26.8.2.7",
- "os": "Ubuntu 24.04.4 LTS",
- "date": "2026-09-17",
- "dataset": "otel_logs_10b",
- "tags": [
-  "C++",
-  "column-oriented",
-  "ClickHouse"
- ],
- "load_time": 4054.769,
- "data_size": 1801826790194,
- "query_timeout": 60,
- "cold_timeout": 180,
- "result": [
-  [
-   2.431,
-   0.268,
-   0.347
-  ],
-  [
-   2.482,
-   0.302,
-   0.277
-  ],
-  [
-   5.006,
-   0.668,
-   0.667
-  ],
-  [
-   7.03,
-   1.074,
-   1.068
-  ],
-  [
-   6.84,
-   1.612,
-   1.554
-  ],
-  [
-   5.146,
-   0.675,
-   0.646
-  ],
-  [
-   3.553,
-   0.814,
-   0.874
-  ],
-  [
-   4.82,
-   1.138,
-   1.068
-  ],
-  [
-   8.508,
-   2.548,
-   2.406
-  ],
-  [
-   20.855,
-   5.745,
-   7.402
-  ],
-  [
-   62.118,
-   20.557,
-   21.688
-  ],
-  [
-   48.45,
-   3.68,
-   3.73
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   62.586,
-   25.29,
-   24.148
-  ],
-  [
-   64.096,
-   19.862,
-   20.81
-  ],
-  [
-   98.907,
-   47.521,
-   44.794
-  ],
-  [
-   101.043,
-   53.375,
-   53.947
-  ],
-  [
-   87.87,
-   34.719,
-   33.436
-  ],
-  [
-   99.688,
-   52.244,
-   47.932
-  ],
-  [
-   83.838,
-   30.583,
-   35.601
-  ],
-  [
-   88.654,
-   40.787,
-   44.173
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   79.889,
-   30.733,
-   29.479
-  ],
-  [
-   118.102,
-   60,
-   60
-  ],
-  [
-   79.492,
-   27.033,
-   26.874
-  ],
-  [
-   5.205,
-   1.391,
-   1.546
-  ],
-  [
-   5.985,
-   1.717,
-   1.654
-  ],
-  [
-   6.59,
-   1.82,
-   1.671
-  ],
-  [
-   6.505,
-   1.956,
-   1.939
-  ],
-  [
-   6.878,
-   1.403,
-   1.311
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   null,
-   null,
-   null
-  ],
-  [
-   5.645,
-   2.988,
-   3.01
-  ],
-  [
-   4.246,
-   2.062,
-   1.984
-  ],
-  [
-   5.691,
-   2.013,
-   1.979
-  ],
-  [
-   8.008,
-   4.903,
-   4.918
-  ],
-  [
-   105.44,
-   51.217,
-   57.703
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   8.164,
-   4.972,
-   4.984
-  ],
-  [
-   3.583,
-   1.488,
-   1.346
-  ],
-  [
-   3.043,
-   1.294,
-   1.157
-  ],
-  [
-   50.297,
-   30.863,
-   28.912
-  ],
-  [
-   4.817,
-   1.886,
-   1.914
-  ],
-  [
-   3.605,
-   1.517,
-   1.425
-  ],
-  [
-   6.778,
-   2.705,
-   2.614
-  ],
-  [
-   12.612,
-   9.365,
-   9.428
-  ],
-  [
-   7.003,
-   0.854,
-   0.721
-  ],
-  [
-   8.833,
-   0.532,
-   0.531
-  ],
-  [
-   5.613,
-   1.3,
-   1.267
-  ],
-  [
-   52.329,
-   30.941,
-   28.549
-  ],
-  [
-   4.736,
-   0.794,
-   0.668
-  ],
-  [
-   4.216,
-   0.494,
-   0.441
-  ],
-  [
-   8.154,
-   4.419,
-   4.351
-  ],
-  [
-   5.658,
-   0.403,
-   0.468
-  ],
-  [
-   4.093,
-   0.422,
-   0.307
-  ],
-  [
-   3.805,
-   0.476,
-   0.326
-  ],
-  [
-   4.4,
-   0.324,
-   0.338
-  ],
-  [
-   4.796,
-   0.95,
-   1.061
-  ],
-  [
-   4.256,
-   0.319,
-   0.305
-  ],
-  [
-   3.939,
-   0.234,
-   0.312
-  ],
-  [
-   3.483,
-   0.442,
-   0.425
-  ],
-  [
-   3.606,
-   0.306,
-   0.411
-  ],
-  [
-   23.342,
-   21.188,
-   20.083
-  ],
-  [
-   28.617,
-   22.341,
-   21.418
-  ],
-  [
-   60.084,
-   38.762,
-   39.915
-  ],
-  [
-   119.181,
-   60,
-   60
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   180,
-   60,
-   60
-  ],
-  [
-   17.601,
-   17.565,
-   15.374
-  ],
-  [
-   108.595,
-   60,
-   60
-  ]
- ],
- "query_tags": [
-  {
-   "id": "Q01",
-   "task": "count",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q02",
-   "task": "count",
-   "filter": "term",
-   "freq": "lo"
-  },
-  {
-   "id": "Q03",
-   "task": "count",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q04",
-   "task": "count",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q05",
-   "task": "count",
-   "filter": "and",
-   "freq": "lo"
-  },
-  {
-   "id": "Q06",
-   "task": "count",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q07",
-   "task": "count",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q08",
-   "task": "count",
-   "filter": "or",
-   "freq": "mid"
-  },
-  {
-   "id": "Q09",
-   "task": "count",
-   "filter": "or,minmatch",
-   "freq": "hi"
-  },
-  {
-   "id": "Q10",
-   "task": "count",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q11",
-   "task": "count",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q12",
-   "task": "count",
-   "filter": "phrase",
-   "freq": "lo"
-  },
-  {
-   "id": "Q13",
-   "task": "count",
-   "filter": "phrase,proximity",
-   "freq": "hi"
-  },
-  {
-   "id": "Q14",
-   "task": "count",
-   "filter": "phrase,or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q15",
-   "task": "count",
-   "filter": "phrase,and",
-   "freq": "mid"
-  },
-  {
-   "id": "Q16",
-   "task": "count",
-   "filter": "regexp",
-   "freq": "hi"
-  },
-  {
-   "id": "Q17",
-   "task": "count",
-   "filter": "regexp",
-   "freq": "hi"
-  },
-  {
-   "id": "Q18",
-   "task": "count",
-   "filter": "regexp",
-   "freq": "mid"
-  },
-  {
-   "id": "Q19",
-   "task": "count",
-   "filter": "regexp",
-   "freq": "hi"
-  },
-  {
-   "id": "Q20",
-   "task": "count",
-   "filter": "prefix",
-   "freq": "mid"
-  },
-  {
-   "id": "Q21",
-   "task": "count",
-   "filter": "prefix",
-   "freq": "hi"
-  },
-  {
-   "id": "Q22",
-   "task": "count",
-   "filter": "fuzzy",
-   "freq": "mid"
-  },
-  {
-   "id": "Q23",
-   "task": "count",
-   "filter": "fuzzy",
-   "freq": "mid"
-  },
-  {
-   "id": "Q24",
-   "task": "count",
-   "filter": "fuzzy,prefix",
-   "freq": "mid"
-  },
-  {
-   "id": "Q25",
-   "task": "count",
-   "filter": "like",
-   "freq": "mid"
-  },
-  {
-   "id": "Q26",
-   "task": "count",
-   "filter": "like",
-   "freq": "hi"
-  },
-  {
-   "id": "Q27",
-   "task": "count",
-   "filter": "like",
-   "freq": "mid"
-  },
-  {
-   "id": "Q28",
-   "task": "count",
-   "filter": "and,negation",
-   "freq": "hi"
-  },
-  {
-   "id": "Q29",
-   "task": "count",
-   "filter": "or,negation",
-   "freq": "hi"
-  },
-  {
-   "id": "Q30",
-   "task": "count",
-   "filter": "term,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q31",
-   "task": "count",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q32",
-   "task": "count",
-   "filter": "or,window",
-   "freq": "mid"
-  },
-  {
-   "id": "Q33",
-   "task": "top_k",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q34",
-   "task": "top_k",
-   "filter": "term",
-   "freq": "mid"
-  },
-  {
-   "id": "Q35",
-   "task": "top_k",
-   "filter": "term",
-   "freq": "lo"
-  },
-  {
-   "id": "Q36",
-   "task": "top_k",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q37",
-   "task": "top_k",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q38",
-   "task": "top_k",
-   "filter": "and",
-   "freq": "lo"
-  },
-  {
-   "id": "Q39",
-   "task": "top_k",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q40",
-   "task": "top_k",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q41",
-   "task": "top_k",
-   "filter": "or",
-   "freq": "mid"
-  },
-  {
-   "id": "Q42",
-   "task": "top_k",
-   "filter": "or,minmatch",
-   "freq": "hi"
-  },
-  {
-   "id": "Q43",
-   "task": "top_k",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q44",
-   "task": "top_k",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q45",
-   "task": "top_k",
-   "filter": "phrase",
-   "freq": "lo"
-  },
-  {
-   "id": "Q46",
-   "task": "top_k",
-   "filter": "regexp",
-   "freq": "mid"
-  },
-  {
-   "id": "Q47",
-   "task": "top_k",
-   "filter": "prefix",
-   "freq": "hi"
-  },
-  {
-   "id": "Q48",
-   "task": "top_k",
-   "filter": "fuzzy",
-   "freq": "mid"
-  },
-  {
-   "id": "Q49",
-   "task": "top_k",
-   "filter": "fuzzy",
-   "freq": "mid"
-  },
-  {
-   "id": "Q50",
-   "task": "top_k",
-   "filter": "like",
-   "freq": "mid"
-  },
-  {
-   "id": "Q51",
-   "task": "top_k",
-   "filter": "phrase,or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q52",
-   "task": "top_k",
-   "filter": "and,negation",
-   "freq": "hi"
-  },
-  {
-   "id": "Q53",
-   "task": "top_k",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q54",
-   "task": "group_by",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q55",
-   "task": "group_by",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q56",
-   "task": "group_by",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q57",
-   "task": "group_by",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q58",
-   "task": "group_by",
-   "filter": "regexp",
-   "freq": "hi"
-  },
-  {
-   "id": "Q59",
-   "task": "group_by",
-   "filter": "fuzzy",
-   "freq": "mid"
-  },
-  {
-   "id": "Q60",
-   "task": "group_by",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q61",
-   "task": "group_by",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q62",
-   "task": "group_by",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q63",
-   "task": "group_by",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q64",
-   "task": "group_by",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q65",
-   "task": "group_by",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q66",
-   "task": "group_by",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q67",
-   "task": "group_by",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q68",
-   "task": "recent",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q69",
-   "task": "recent",
-   "filter": "or,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q70",
-   "task": "recent",
-   "filter": "term,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q71",
-   "task": "recent",
-   "filter": "phrase,window",
-   "freq": "mid"
-  },
-  {
-   "id": "Q72",
-   "task": "recent",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q73",
-   "task": "recent",
-   "filter": "window",
-   "freq": ""
-  },
-  {
-   "id": "Q74",
-   "task": "recent",
-   "filter": "regexp,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q75",
-   "task": "recent",
-   "filter": "or,window",
-   "freq": "mid"
-  },
-  {
-   "id": "Q76",
-   "task": "recent",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q77",
-   "task": "recent",
-   "filter": "or,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q78",
-   "task": "recent",
-   "filter": "term,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q79",
-   "task": "recent",
-   "filter": "phrase,window",
-   "freq": "mid"
-  },
-  {
-   "id": "Q80",
-   "task": "recent",
-   "filter": "and,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q81",
-   "task": "recent",
-   "filter": "window",
-   "freq": ""
-  },
-  {
-   "id": "Q82",
-   "task": "recent",
-   "filter": "regexp,window",
-   "freq": "hi"
-  },
-  {
-   "id": "Q83",
-   "task": "recent",
-   "filter": "or,window",
-   "freq": "mid"
-  },
-  {
-   "id": "Q84",
-   "task": "join",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q85",
-   "task": "join",
-   "filter": "or",
-   "freq": "hi"
-  },
-  {
-   "id": "Q86",
-   "task": "join",
-   "filter": "phrase",
-   "freq": "mid"
-  },
-  {
-   "id": "Q87",
-   "task": "join",
-   "filter": "regexp",
-   "freq": "hi"
-  },
-  {
-   "id": "Q88",
-   "task": "join",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q89",
-   "task": "join",
-   "filter": "or",
-   "freq": "mid"
-  },
-  {
-   "id": "Q90",
-   "task": "join",
-   "filter": "and",
-   "freq": "hi"
-  },
-  {
-   "id": "Q91",
-   "task": "join",
-   "filter": "term",
-   "freq": "hi"
-  },
-  {
-   "id": "Q92",
-   "task": "join",
-   "filter": "prefix",
-   "freq": "hi"
-  }
- ]
+  "system": "ClickHouse",
+  "version": "26.11.13.2",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-15",
+  "dataset": "otel_logs_10b",
+  "build": "",
+  "storage": "local",
+  "tags": ["C++","column-oriented","ClickHouse"],
+  "load_time": 3743.356,
+  "data_size": 580781047808,
+  "query_timeout": 180,
+  "cold_timeout": 180,
+  "result": [
+        [2.691,0.078,0.115],
+        [1.517,0.072,0.123],
+        [3.670,0.122,0.140],
+        [7.652,0.164,0.153],
+        [10.456,0.208,0.227],
+        [5.780,0.182,0.095],
+        [4.645,0.118,0.143],
+        [7.200,0.199,0.147],
+        [9.964,1.023,1.005],
+        [4.584,1.707,1.743],
+        [12.480,2.530,2.626],
+        [20.282,1.753,1.995],
+        [null,null,null],
+        [15.125,3.069,3.119],
+        [15.536,3.289,3.253],
+        [62.115,29.344,29.447],
+        [61.836,35.426,35.445],
+        [61.718,21.630,21.820],
+        [61.922,34.025,34.198],
+        [61.903,21.135,21.210],
+        [61.732,27.988,28.243],
+        [156.385,102.299,102.053],
+        [180,180,180],
+        [123.194,98.005,98.314],
+        [61.655,20.904,21.322],
+        [74.151,58.508,58.661],
+        [61.713,19.309,19.231],
+        [6.343,0.788,0.769],
+        [8.696,0.837,0.799],
+        [4.339,1.129,1.140],
+        [4.300,1.278,1.261],
+        [8.178,0.944,0.905],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [null,null,null],
+        [7.456,1.276,1.234],
+        [4.473,0.891,0.942],
+        [5.171,0.987,0.964],
+        [7.192,2.577,2.530],
+        [62.487,30.801,31.332],
+        [158.388,103.978,104.171],
+        [7.203,2.603,2.545],
+        [3.698,0.728,0.699],
+        [3.985,0.629,0.559],
+        [12.731,2.826,2.876],
+        [8.480,0.874,0.838],
+        [3.685,0.728,0.695],
+        [4.600,1.444,1.408],
+        [8.808,4.790,4.718],
+        [5.498,1.959,1.834],
+        [9.631,1.821,1.781],
+        [4.521,0.915,0.892],
+        [6.442,1.042,0.943],
+        [5.218,1.866,1.755],
+        [3.063,1.709,1.694],
+        [2.977,0.733,0.646],
+        [5.658,1.690,1.654],
+        [1.996,1.053,1.016],
+        [2.198,1.523,1.518],
+        [1.936,0.622,0.607],
+        [1.953,0.596,0.591],
+        [1.979,1.017,0.980],
+        [1.827,0.901,0.888],
+        [1.945,0.653,0.665],
+        [2.110,1.431,1.410],
+        [126.698,103.063,102.639],
+        [22.973,11.326,10.944],
+        [21.793,9.331,9.832],
+        [180,180,180],
+        [180,180,180],
+        [180,180,180],
+        [180,180,180],
+        [13.592,7.212,7.531],
+        [180,180,180]
+    ],
+  "query_tags": [
+        {"id":"Q01","task":"count","filter":"term","freq":"hi"},
+        {"id":"Q02","task":"count","filter":"term","freq":"lo"},
+        {"id":"Q03","task":"count","filter":"and","freq":"hi"},
+        {"id":"Q04","task":"count","filter":"and","freq":"hi"},
+        {"id":"Q05","task":"count","filter":"and","freq":"lo"},
+        {"id":"Q06","task":"count","filter":"or","freq":"hi"},
+        {"id":"Q07","task":"count","filter":"or","freq":"hi"},
+        {"id":"Q08","task":"count","filter":"or","freq":"mid"},
+        {"id":"Q09","task":"count","filter":"or,minmatch","freq":"hi"},
+        {"id":"Q10","task":"count","filter":"phrase","freq":"mid"},
+        {"id":"Q11","task":"count","filter":"phrase","freq":"mid"},
+        {"id":"Q12","task":"count","filter":"phrase","freq":"lo"},
+        {"id":"Q13","task":"count","filter":"phrase,proximity","freq":"hi"},
+        {"id":"Q14","task":"count","filter":"phrase,or","freq":"hi"},
+        {"id":"Q15","task":"count","filter":"phrase,and","freq":"mid"},
+        {"id":"Q16","task":"count","filter":"regexp","freq":"hi"},
+        {"id":"Q17","task":"count","filter":"regexp","freq":"hi"},
+        {"id":"Q18","task":"count","filter":"regexp","freq":"mid"},
+        {"id":"Q19","task":"count","filter":"regexp","freq":"hi"},
+        {"id":"Q20","task":"count","filter":"prefix","freq":"mid"},
+        {"id":"Q21","task":"count","filter":"prefix","freq":"hi"},
+        {"id":"Q22","task":"count","filter":"fuzzy","freq":"mid"},
+        {"id":"Q23","task":"count","filter":"fuzzy","freq":"mid"},
+        {"id":"Q24","task":"count","filter":"fuzzy,prefix","freq":"mid"},
+        {"id":"Q25","task":"count","filter":"like","freq":"mid"},
+        {"id":"Q26","task":"count","filter":"like","freq":"hi"},
+        {"id":"Q27","task":"count","filter":"like","freq":"mid"},
+        {"id":"Q28","task":"count","filter":"and,negation","freq":"hi"},
+        {"id":"Q29","task":"count","filter":"or,negation","freq":"hi"},
+        {"id":"Q30","task":"count","filter":"term,window","freq":"hi"},
+        {"id":"Q31","task":"count","filter":"and,window","freq":"hi"},
+        {"id":"Q32","task":"count","filter":"or,window","freq":"mid"},
+        {"id":"Q33","task":"top_k","filter":"term","freq":"hi"},
+        {"id":"Q34","task":"top_k","filter":"term","freq":"mid"},
+        {"id":"Q35","task":"top_k","filter":"term","freq":"lo"},
+        {"id":"Q36","task":"top_k","filter":"and","freq":"hi"},
+        {"id":"Q37","task":"top_k","filter":"and","freq":"hi"},
+        {"id":"Q38","task":"top_k","filter":"and","freq":"lo"},
+        {"id":"Q39","task":"top_k","filter":"or","freq":"hi"},
+        {"id":"Q40","task":"top_k","filter":"or","freq":"hi"},
+        {"id":"Q41","task":"top_k","filter":"or","freq":"mid"},
+        {"id":"Q42","task":"top_k","filter":"or,minmatch","freq":"hi"},
+        {"id":"Q43","task":"top_k","filter":"phrase","freq":"mid"},
+        {"id":"Q44","task":"top_k","filter":"phrase","freq":"mid"},
+        {"id":"Q45","task":"top_k","filter":"phrase","freq":"lo"},
+        {"id":"Q46","task":"top_k","filter":"regexp","freq":"mid"},
+        {"id":"Q47","task":"top_k","filter":"prefix","freq":"hi"},
+        {"id":"Q48","task":"top_k","filter":"fuzzy","freq":"mid"},
+        {"id":"Q49","task":"top_k","filter":"fuzzy","freq":"mid"},
+        {"id":"Q50","task":"top_k","filter":"like","freq":"mid"},
+        {"id":"Q51","task":"top_k","filter":"phrase,or","freq":"hi"},
+        {"id":"Q52","task":"top_k","filter":"and,negation","freq":"hi"},
+        {"id":"Q53","task":"top_k","filter":"and,window","freq":"hi"},
+        {"id":"Q54","task":"group_by","filter":"or","freq":"hi"},
+        {"id":"Q55","task":"group_by","filter":"term","freq":"hi"},
+        {"id":"Q56","task":"group_by","filter":"and","freq":"hi"},
+        {"id":"Q57","task":"group_by","filter":"or","freq":"hi"},
+        {"id":"Q58","task":"group_by","filter":"regexp","freq":"hi"},
+        {"id":"Q59","task":"group_by","filter":"fuzzy","freq":"mid"},
+        {"id":"Q60","task":"group_by","filter":"or","freq":"hi"},
+        {"id":"Q61","task":"group_by","filter":"term","freq":"hi"},
+        {"id":"Q62","task":"group_by","filter":"and","freq":"hi"},
+        {"id":"Q63","task":"group_by","filter":"phrase","freq":"mid"},
+        {"id":"Q64","task":"group_by","filter":"or","freq":"hi"},
+        {"id":"Q65","task":"group_by","filter":"term","freq":"hi"},
+        {"id":"Q66","task":"group_by","filter":"and","freq":"hi"},
+        {"id":"Q67","task":"group_by","filter":"or","freq":"hi"},
+        {"id":"Q68","task":"recent","filter":"and,window","freq":"hi"},
+        {"id":"Q69","task":"recent","filter":"or,window","freq":"hi"},
+        {"id":"Q70","task":"recent","filter":"term,window","freq":"hi"},
+        {"id":"Q71","task":"recent","filter":"phrase,window","freq":"mid"},
+        {"id":"Q72","task":"recent","filter":"and,window","freq":"hi"},
+        {"id":"Q73","task":"recent","filter":"window","freq":""},
+        {"id":"Q74","task":"recent","filter":"regexp,window","freq":"hi"},
+        {"id":"Q75","task":"recent","filter":"or,window","freq":"mid"},
+        {"id":"Q76","task":"recent","filter":"and,window","freq":"hi"},
+        {"id":"Q77","task":"recent","filter":"or,window","freq":"hi"},
+        {"id":"Q78","task":"recent","filter":"term,window","freq":"hi"},
+        {"id":"Q79","task":"recent","filter":"phrase,window","freq":"mid"},
+        {"id":"Q80","task":"recent","filter":"and,window","freq":"hi"},
+        {"id":"Q81","task":"recent","filter":"window","freq":""},
+        {"id":"Q82","task":"recent","filter":"regexp,window","freq":"hi"},
+        {"id":"Q83","task":"recent","filter":"or,window","freq":"mid"},
+        {"id":"Q84","task":"join","filter":"term","freq":"hi"},
+        {"id":"Q85","task":"join","filter":"or","freq":"hi"},
+        {"id":"Q86","task":"join","filter":"phrase","freq":"mid"},
+        {"id":"Q87","task":"join","filter":"regexp","freq":"hi"},
+        {"id":"Q88","task":"join","filter":"and","freq":"hi"},
+        {"id":"Q89","task":"join","filter":"or","freq":"mid"},
+        {"id":"Q90","task":"join","filter":"and","freq":"hi"},
+        {"id":"Q91","task":"join","filter":"term","freq":"hi"},
+        {"id":"Q92","task":"join","filter":"prefix","freq":"hi"}
+    ],
+  "start_time": [6.417,6.141,6.055,6.309,6.324,6.312,6.356,6.452,6.314,6.333,6.285,6.338,6.305,5.953,6.329,6.345,6.381,6.348,6.258,6.365,6.337,6.291,6.475,6.376,6.314,6.35,6.39,6.303,6.289,6.329,6.328,6.381,6.374,6.008,6.03,6.028,6.161,6.113,6.032,6.018,6.036,6.03,6.023,6.041,6.014,5.991,7.596,6.027,6.08,6.042,6.02,6.008,6.01,6.008,6.381,6.313,6.375,6.388,6.376,6.359,6.296,6.375,6.383,6.36,6.284,6.253,6.402,6.36,6.253,6.336,6.389,6.394,6.347,6.324,6.217,6.328,6.149,6.231,6.17,6.125,6.201,6.051,6.174,6.157,6.374,6.411,6.367,6.353,6.453,6.331,6.294,6.421],
+  "resources": [{"start":{"cpu_ms":30576.079,"read_bytes":1693745152,"write_bytes":253952,"read_ios":259130,"write_ios":4},"tries":[{"cpu_ms":10865.492,"read_bytes":2276978688,"write_bytes":0,"read_ios":48838,"write_ios":0},{"cpu_ms":610.953,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":641.868,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":21.475,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":5565153280},{"start":{"cpu_ms":29958.911,"read_bytes":1689763840,"write_bytes":253952,"read_ios":258839,"write_ios":4},"tries":[{"cpu_ms":8160.556,"read_bytes":800059392,"write_bytes":0,"read_ios":32714,"write_ios":0},{"cpu_ms":629.75,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":638.706,"read_bytes":262144,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":8.057,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":4073140224},{"start":{"cpu_ms":30187.39,"read_bytes":1691422720,"write_bytes":253952,"read_ios":259297,"write_ios":4},"tries":[{"cpu_ms":34949.384,"read_bytes":3493535744,"write_bytes":0,"read_ios":75888,"write_ios":0},{"cpu_ms":1842.614,"read_bytes":126976,"write_bytes":0,"read_ios":2,"write_ios":0},{"cpu_ms":1386.633,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":9.443,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":7879389184},{"start":{"cpu_ms":29961.129,"read_bytes":1691729920,"write_bytes":253952,"read_ios":259331,"write_ios":4},"tries":[{"cpu_ms":58223.988,"read_bytes":8502284288,"write_bytes":0,"read_ios":120895,"write_ios":0},{"cpu_ms":2462.319,"read_bytes":131072,"write_bytes":0,"read_ios":1,"write_ios":0},{"cpu_ms":1802.353,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":134.094,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":13895241728},{"start":{"cpu_ms":30908.242,"read_bytes":1700311040,"write_bytes":253952,"read_ios":259614,"write_ios":4},"tries":[{"cpu_ms":61785.893,"read_bytes":12032114688,"write_bytes":0,"read_ios":183973,"write_ios":0},{"cpu_ms":2145.147,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1623.618,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":56.823,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":17297051648},{"start":{"cpu_ms":30281.2,"read_bytes":1697521664,"write_bytes":253952,"read_ios":259830,"write_ios":4},"tries":[{"cpu_ms":37073.18,"read_bytes":6146007040,"write_bytes":0,"read_ios":90135,"write_ios":0},{"cpu_ms":3191.108,"read_bytes":86016,"write_bytes":0,"read_ios":1,"write_ios":0},{"cpu_ms":1569.259,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":185.831,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":10574184448},{"start":{"cpu_ms":31679.669,"read_bytes":1722470400,"write_bytes":253952,"read_ios":258699,"write_ios":4},"tries":[{"cpu_ms":28895.494,"read_bytes":4707500032,"write_bytes":0,"read_ios":103207,"write_ios":0},{"cpu_ms":1435.422,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":2160.513,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":6.794,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8914432000},{"start":{"cpu_ms":31780.926,"read_bytes":1725083648,"write_bytes":253952,"read_ios":258847,"write_ios":4},"tries":[{"cpu_ms":41940.232,"read_bytes":7937048576,"write_bytes":0,"read_ios":180732,"write_ios":0},{"cpu_ms":2665.122,"read_bytes":90112,"write_bytes":0,"read_ios":1,"write_ios":0},{"cpu_ms":2544.503,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":125.293,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":12179599360},{"start":{"cpu_ms":30612.776,"read_bytes":1696538624,"write_bytes":253952,"read_ios":258734,"write_ios":4},"tries":[{"cpu_ms":85819.106,"read_bytes":11057340416,"write_bytes":0,"read_ios":146353,"write_ios":0},{"cpu_ms":22975.288,"read_bytes":221184,"write_bytes":0,"read_ios":2,"write_ios":0},{"cpu_ms":22989.691,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":135.704,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":17036308480},{"start":{"cpu_ms":31152.36,"read_bytes":1709854720,"write_bytes":253952,"read_ios":259505,"write_ios":4},"tries":[{"cpu_ms":64487.631,"read_bytes":4448018432,"write_bytes":0,"read_ios":87436,"write_ios":0},{"cpu_ms":31015.48,"read_bytes":1691648,"write_bytes":0,"read_ios":43,"write_ios":0},{"cpu_ms":32182.187,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":121.028,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":10719162368},{"start":{"cpu_ms":31631.38,"read_bytes":1706795008,"write_bytes":253952,"read_ios":259590,"write_ios":4},"tries":[{"cpu_ms":146385.996,"read_bytes":14447898624,"write_bytes":0,"read_ios":213943,"write_ios":0},{"cpu_ms":66952.115,"read_bytes":290164736,"write_bytes":0,"read_ios":2704,"write_ios":0},{"cpu_ms":66398.63,"read_bytes":19116032,"write_bytes":0,"read_ios":148,"write_ios":0}],"after":{"cpu_ms":169.79,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":21031927808},{"start":{"cpu_ms":31073.389,"read_bytes":1722974208,"write_bytes":253952,"read_ios":261937,"write_ios":4},"tries":[{"cpu_ms":98270.482,"read_bytes":24293453824,"write_bytes":0,"read_ios":306253,"write_ios":0},{"cpu_ms":43757.106,"read_bytes":13811712,"write_bytes":0,"read_ios":134,"write_ios":0},{"cpu_ms":48199.12,"read_bytes":225280,"write_bytes":0,"read_ios":15,"write_ios":0}],"after":{"cpu_ms":122.258,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":30670213120},{"start":{"cpu_ms":30641.6,"read_bytes":1695232000,"write_bytes":253952,"read_ios":258432,"write_ios":4},"tries":[{"cpu_ms":1.844,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.573,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":2.002,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.295,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3268988928},{"start":{"cpu_ms":30642.455,"read_bytes":1699700736,"write_bytes":253952,"read_ios":259108,"write_ios":4},"tries":[{"cpu_ms":170748.411,"read_bytes":17721106432,"write_bytes":0,"read_ios":261612,"write_ios":0},{"cpu_ms":80505.361,"read_bytes":7610368,"write_bytes":0,"read_ios":74,"write_ios":0},{"cpu_ms":80696.939,"read_bytes":3612672,"write_bytes":0,"read_ios":44,"write_ios":0}],"after":{"cpu_ms":132.778,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":24038789120},{"start":{"cpu_ms":30743.623,"read_bytes":1698660352,"write_bytes":253952,"read_ios":259284,"write_ios":4},"tries":[{"cpu_ms":173360.751,"read_bytes":17814032384,"write_bytes":0,"read_ios":266972,"write_ios":0},{"cpu_ms":80530.032,"read_bytes":264048640,"write_bytes":0,"read_ios":2429,"write_ios":0},{"cpu_ms":79336.048,"read_bytes":15802368,"write_bytes":0,"read_ios":123,"write_ios":0}],"after":{"cpu_ms":139.575,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":24402653184},{"start":{"cpu_ms":29860.615,"read_bytes":1668149248,"write_bytes":253952,"read_ios":256617,"write_ios":4},"tries":[{"cpu_ms":1662661.773,"read_bytes":76299771904,"write_bytes":20779008,"read_ios":612711,"write_ios":651},{"cpu_ms":918010.489,"read_bytes":446464,"write_bytes":8015872,"read_ios":4,"write_ios":352},{"cpu_ms":925924.303,"read_bytes":16384,"write_bytes":13160448,"read_ios":4,"write_ios":511}],"after":{"cpu_ms":50.778,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80367910912},{"start":{"cpu_ms":30272.434,"read_bytes":1672785920,"write_bytes":253952,"read_ios":255475,"write_ios":4},"tries":[{"cpu_ms":1786538.329,"read_bytes":76300976128,"write_bytes":14561280,"read_ios":612748,"write_ios":448},{"cpu_ms":1116505.255,"read_bytes":3366912,"write_bytes":14635008,"read_ios":78,"write_ios":533},{"cpu_ms":1119700.649,"read_bytes":385024,"write_bytes":17727488,"read_ios":5,"write_ios":637}],"after":{"cpu_ms":99.443,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80523980800},{"start":{"cpu_ms":30746.955,"read_bytes":1689194496,"write_bytes":253952,"read_ios":256474,"write_ios":4},"tries":[{"cpu_ms":1315642.491,"read_bytes":76296937472,"write_bytes":20594688,"read_ios":612669,"write_ios":529},{"cpu_ms":680721.545,"read_bytes":3047424,"write_bytes":8433664,"read_ios":75,"write_ios":351},{"cpu_ms":683061.398,"read_bytes":110592,"write_bytes":10887168,"read_ios":7,"write_ios":419}],"after":{"cpu_ms":95.716,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80433315840},{"start":{"cpu_ms":30471.254,"read_bytes":1693794304,"write_bytes":253952,"read_ios":256677,"write_ios":4},"tries":[{"cpu_ms":1863752.46,"read_bytes":76299190272,"write_bytes":22339584,"read_ios":612580,"write_ios":615},{"cpu_ms":1074717.341,"read_bytes":352256,"write_bytes":13156352,"read_ios":3,"write_ios":639},{"cpu_ms":1083081.725,"read_bytes":438272,"write_bytes":14626816,"read_ios":9,"write_ios":726}],"after":{"cpu_ms":46.088,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80396955648},{"start":{"cpu_ms":31506.106,"read_bytes":1702764544,"write_bytes":253952,"read_ios":257344,"write_ios":4},"tries":[{"cpu_ms":1290790.051,"read_bytes":76301324288,"write_bytes":19320832,"read_ios":612744,"write_ios":580},{"cpu_ms":659439.198,"read_bytes":376832,"write_bytes":9908224,"read_ios":3,"write_ios":378},{"cpu_ms":667867.817,"read_bytes":106496,"write_bytes":5849088,"read_ios":2,"write_ios":257}],"after":{"cpu_ms":104.614,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80405463040},{"start":{"cpu_ms":30769.402,"read_bytes":1699938304,"write_bytes":253952,"read_ios":257210,"write_ios":4},"tries":[{"cpu_ms":1570946.431,"read_bytes":76302057472,"write_bytes":16850944,"read_ios":612651,"write_ios":480},{"cpu_ms":882326.881,"read_bytes":131072,"write_bytes":13701120,"read_ios":1,"write_ios":468},{"cpu_ms":892543.727,"read_bytes":204800,"write_bytes":11784192,"read_ios":2,"write_ios":451}],"after":{"cpu_ms":56.075,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80386252800},{"start":{"cpu_ms":30842.386,"read_bytes":1701380096,"write_bytes":253952,"read_ios":257417,"write_ios":4},"tries":[{"cpu_ms":4928541.454,"read_bytes":76311195648,"write_bytes":57458688,"read_ios":613984,"write_ios":2117},{"cpu_ms":3253015.069,"read_bytes":4055040,"write_bytes":62562304,"read_ios":92,"write_ios":2294},{"cpu_ms":3255686.92,"read_bytes":765952,"write_bytes":43597824,"read_ios":22,"write_ios":2213}],"after":{"cpu_ms":123.163,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80436342784},{"start":{"cpu_ms":30940.459,"read_bytes":1704230912,"write_bytes":253952,"read_ios":256950,"write_ios":4},"tries":[{"cpu_ms":5705632.862,"read_bytes":26407342080,"write_bytes":64106496,"read_ios":215259,"write_ios":4166}],"after":{"cpu_ms":3152.428,"read_bytes":10186752,"write_bytes":0,"read_ios":78,"write_ios":0},"mem_peak":30329606144},{"start":{"cpu_ms":31389.436,"read_bytes":1717669888,"write_bytes":253952,"read_ios":258287,"write_ios":4},"tries":[{"cpu_ms":3876073.164,"read_bytes":76296585216,"write_bytes":41091072,"read_ios":614118,"write_ios":1843},{"cpu_ms":3124065.521,"read_bytes":2093056,"write_bytes":34631680,"read_ios":43,"write_ios":1988},{"cpu_ms":3124637.326,"read_bytes":49152,"write_bytes":34140160,"read_ios":12,"write_ios":2130}],"after":{"cpu_ms":95.452,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80374644736},{"start":{"cpu_ms":30779.075,"read_bytes":1695272960,"write_bytes":253952,"read_ios":256313,"write_ios":4},"tries":[{"cpu_ms":1291992.787,"read_bytes":76297007104,"write_bytes":18640896,"read_ios":612703,"write_ios":571},{"cpu_ms":662406.322,"read_bytes":249856,"write_bytes":5447680,"read_ios":2,"write_ios":306},{"cpu_ms":663823.066,"read_bytes":0,"write_bytes":3919872,"read_ios":0,"write_ios":215}],"after":{"cpu_ms":98.707,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80341819392},{"start":{"cpu_ms":31034.531,"read_bytes":1694064640,"write_bytes":253952,"read_ios":256405,"write_ios":4},"tries":[{"cpu_ms":2294229.618,"read_bytes":76298772480,"write_bytes":23633920,"read_ios":612819,"write_ios":698},{"cpu_ms":1829406.718,"read_bytes":425984,"write_bytes":17027072,"read_ios":10,"write_ios":787},{"cpu_ms":1847315.295,"read_bytes":389120,"write_bytes":20705280,"read_ios":4,"write_ios":822}],"after":{"cpu_ms":106.125,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80680194048},{"start":{"cpu_ms":30692.105,"read_bytes":1703108608,"write_bytes":253952,"read_ios":257651,"write_ios":4},"tries":[{"cpu_ms":1322246.259,"read_bytes":76299776000,"write_bytes":13365248,"read_ios":612678,"write_ios":380},{"cpu_ms":606233.615,"read_bytes":3371008,"write_bytes":6995968,"read_ios":78,"write_ios":274},{"cpu_ms":598375.271,"read_bytes":450560,"write_bytes":5013504,"read_ios":10,"write_ios":293}],"after":{"cpu_ms":30.838,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":80358256640},{"start":{"cpu_ms":30662.589,"read_bytes":1690341376,"write_bytes":253952,"read_ios":256409,"write_ios":4},"tries":[{"cpu_ms":47264.827,"read_bytes":6299090944,"write_bytes":0,"read_ios":102511,"write_ios":0},{"cpu_ms":13465.128,"read_bytes":4378624,"write_bytes":0,"read_ios":61,"write_ios":0},{"cpu_ms":12454.937,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":149.12,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":11220463616},{"start":{"cpu_ms":30661.971,"read_bytes":1691758592,"write_bytes":253952,"read_ios":256720,"write_ios":4},"tries":[{"cpu_ms":67301.018,"read_bytes":9255919616,"write_bytes":0,"read_ios":134328,"write_ios":0},{"cpu_ms":14002.3,"read_bytes":196608,"write_bytes":0,"read_ios":2,"write_ios":0},{"cpu_ms":13482.575,"read_bytes":69632,"write_bytes":0,"read_ios":1,"write_ios":0}],"after":{"cpu_ms":124.193,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":14533787648},{"start":{"cpu_ms":30741.157,"read_bytes":1699966976,"write_bytes":253952,"read_ios":256859,"write_ios":4},"tries":[{"cpu_ms":46413.407,"read_bytes":3394002944,"write_bytes":0,"read_ios":83402,"write_ios":0},{"cpu_ms":20146.892,"read_bytes":704512,"write_bytes":0,"read_ios":7,"write_ios":0},{"cpu_ms":22434.28,"read_bytes":8888320,"write_bytes":0,"read_ios":221,"write_ios":0}],"after":{"cpu_ms":88.845,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":7878938624},{"start":{"cpu_ms":31286.607,"read_bytes":1699512320,"write_bytes":253952,"read_ios":257002,"write_ios":4},"tries":[{"cpu_ms":59876.506,"read_bytes":2921181184,"write_bytes":0,"read_ios":110781,"write_ios":0},{"cpu_ms":21835.698,"read_bytes":462848,"write_bytes":0,"read_ios":27,"write_ios":0},{"cpu_ms":23758.038,"read_bytes":507904,"write_bytes":0,"read_ios":12,"write_ios":0}],"after":{"cpu_ms":73.421,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":7440179200},{"start":{"cpu_ms":31090.444,"read_bytes":1701982208,"write_bytes":253952,"read_ios":257600,"write_ios":4},"tries":[{"cpu_ms":59715.651,"read_bytes":8190402560,"write_bytes":0,"read_ios":206669,"write_ios":0},{"cpu_ms":15011.544,"read_bytes":270336,"write_bytes":0,"read_ios":4,"write_ios":0},{"cpu_ms":14690.562,"read_bytes":147456,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":139.171,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":12494594048},{"start":{"cpu_ms":32806.008,"read_bytes":1771794432,"write_bytes":253952,"read_ios":258615,"write_ios":4},"tries":[{"cpu_ms":23.445,"read_bytes":2228224,"write_bytes":0,"read_ios":19,"write_ios":0},{"cpu_ms":22.634,"read_bytes":1138688,"write_bytes":0,"read_ios":19,"write_ios":0},{"cpu_ms":21.173,"read_bytes":1966080,"write_bytes":0,"read_ios":15,"write_ios":0}],"after":{"cpu_ms":126.739,"read_bytes":6836224,"write_bytes":0,"read_ios":74,"write_ios":0},"mem_peak":3497013248},{"start":{"cpu_ms":32059.359,"read_bytes":1721311232,"write_bytes":253952,"read_ios":258275,"write_ios":4},"tries":[{"cpu_ms":3.009,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.733,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.884,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.477,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3439267840},{"start":{"cpu_ms":31491.116,"read_bytes":1708687360,"write_bytes":253952,"read_ios":258346,"write_ios":4},"tries":[{"cpu_ms":1.89,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.937,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":13.963,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":6.46,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3312218112},{"start":{"cpu_ms":31134.011,"read_bytes":1707274240,"write_bytes":253952,"read_ios":258396,"write_ios":4},"tries":[{"cpu_ms":1.933,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.607,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.782,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.779,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3274002432},{"start":{"cpu_ms":33081.343,"read_bytes":1779167232,"write_bytes":253952,"read_ios":259402,"write_ios":4},"tries":[{"cpu_ms":27.651,"read_bytes":1224704,"write_bytes":0,"read_ios":10,"write_ios":0},{"cpu_ms":18.78,"read_bytes":1200128,"write_bytes":0,"read_ios":26,"write_ios":0},{"cpu_ms":22.734,"read_bytes":3014656,"write_bytes":0,"read_ios":23,"write_ios":0}],"after":{"cpu_ms":145.472,"read_bytes":7970816,"write_bytes":0,"read_ios":66,"write_ios":0},"mem_peak":3501228032},{"start":{"cpu_ms":32023.055,"read_bytes":1753051136,"write_bytes":253952,"read_ios":259108,"write_ios":4},"tries":[{"cpu_ms":0.717,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.709,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.05,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":10.283,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3444371456},{"start":{"cpu_ms":31113.283,"read_bytes":1711517696,"write_bytes":253952,"read_ios":258850,"write_ios":4},"tries":[{"cpu_ms":1.816,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":2.006,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.897,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.15,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3300761600},{"start":{"cpu_ms":31417.934,"read_bytes":1711603712,"write_bytes":253952,"read_ios":259145,"write_ios":4},"tries":[{"cpu_ms":2.003,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.778,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.698,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.388,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3305123840},{"start":{"cpu_ms":31263.721,"read_bytes":1712582656,"write_bytes":253952,"read_ios":259201,"write_ios":4},"tries":[{"cpu_ms":0.967,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.713,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.026,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":8.464,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3312553984},{"start":{"cpu_ms":31509.133,"read_bytes":1714487296,"write_bytes":253952,"read_ios":259321,"write_ios":4},"tries":[{"cpu_ms":1.906,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.27,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.856,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":7.751,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3313737728},{"start":{"cpu_ms":31308.79,"read_bytes":1714606080,"write_bytes":253952,"read_ios":259257,"write_ios":4},"tries":[{"cpu_ms":1.862,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.5,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.637,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.416,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3319812096},{"start":{"cpu_ms":31445.507,"read_bytes":1722814464,"write_bytes":253952,"read_ios":259495,"write_ios":4},"tries":[{"cpu_ms":1.686,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.795,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.896,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":6.39,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3354763264},{"start":{"cpu_ms":31705.02,"read_bytes":1716928512,"write_bytes":253952,"read_ios":259572,"write_ios":4},"tries":[{"cpu_ms":1.885,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.981,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.934,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":4.509,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3318734848},{"start":{"cpu_ms":31372.119,"read_bytes":1716277248,"write_bytes":253952,"read_ios":259575,"write_ios":4},"tries":[{"cpu_ms":1.878,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.69,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.955,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":6.86,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3314147328},{"start":{"cpu_ms":31908.179,"read_bytes":1718325248,"write_bytes":253952,"read_ios":259833,"write_ios":4},"tries":[{"cpu_ms":1.643,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.674,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.92,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":16.511,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3327242240},{"start":{"cpu_ms":31472.397,"read_bytes":1718575104,"write_bytes":253952,"read_ios":260204,"write_ios":4},"tries":[{"cpu_ms":1.785,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.56,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.662,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.659,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3345981440},{"start":{"cpu_ms":31387.426,"read_bytes":1719373824,"write_bytes":253952,"read_ios":260126,"write_ios":4},"tries":[{"cpu_ms":1.743,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.773,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":0.693,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":19.479,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3321286656},{"start":{"cpu_ms":32011.016,"read_bytes":1727348736,"write_bytes":253952,"read_ios":260293,"write_ios":4},"tries":[{"cpu_ms":2.013,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.785,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":2.159,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.768,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3367608320},{"start":{"cpu_ms":31710.592,"read_bytes":1721012224,"write_bytes":253952,"read_ios":260343,"write_ios":4},"tries":[{"cpu_ms":1.791,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.757,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.786,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":5.587,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3369435136},{"start":{"cpu_ms":31668.086,"read_bytes":1722527744,"write_bytes":253952,"read_ios":260527,"write_ios":4},"tries":[{"cpu_ms":1.739,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.939,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.834,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":4.47,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3336445952},{"start":{"cpu_ms":31572.166,"read_bytes":1723080704,"write_bytes":253952,"read_ios":260581,"write_ios":4},"tries":[{"cpu_ms":1.866,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.76,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1.933,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":4.949,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3330838528},{"start":{"cpu_ms":31530.773,"read_bytes":1722421248,"write_bytes":253952,"read_ios":260864,"write_ios":4},"tries":[{"cpu_ms":78021.288,"read_bytes":8044453888,"write_bytes":0,"read_ios":133724,"write_ios":0},{"cpu_ms":34591.1,"read_bytes":479232,"write_bytes":0,"read_ios":10,"write_ios":0},{"cpu_ms":33911.869,"read_bytes":28672,"write_bytes":0,"read_ios":1,"write_ios":0}],"after":{"cpu_ms":128.56,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":12946235392},{"start":{"cpu_ms":31981.248,"read_bytes":1734250496,"write_bytes":253952,"read_ios":261353,"write_ios":4},"tries":[{"cpu_ms":47775.642,"read_bytes":4225687552,"write_bytes":0,"read_ios":98293,"write_ios":0},{"cpu_ms":22595.82,"read_bytes":262144,"write_bytes":0,"read_ios":2,"write_ios":0},{"cpu_ms":24666.269,"read_bytes":3682304,"write_bytes":0,"read_ios":47,"write_ios":0}],"after":{"cpu_ms":144.293,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8670961664},{"start":{"cpu_ms":31880.325,"read_bytes":1732190208,"write_bytes":253952,"read_ios":261407,"write_ios":4},"tries":[{"cpu_ms":64418.83,"read_bytes":5088960512,"write_bytes":0,"read_ios":119738,"write_ios":0},{"cpu_ms":25495.508,"read_bytes":1130496,"write_bytes":0,"read_ios":24,"write_ios":0},{"cpu_ms":25843.613,"read_bytes":1097728,"write_bytes":0,"read_ios":33,"write_ios":0}],"after":{"cpu_ms":128.554,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":10181771264},{"start":{"cpu_ms":32624.55,"read_bytes":1761796096,"write_bytes":253952,"read_ios":261805,"write_ios":4},"tries":[{"cpu_ms":119434.543,"read_bytes":7695634432,"write_bytes":0,"read_ios":132130,"write_ios":0},{"cpu_ms":76474.107,"read_bytes":888832,"write_bytes":0,"read_ios":11,"write_ios":0},{"cpu_ms":75847.103,"read_bytes":114688,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":129.073,"read_bytes":65536,"write_bytes":0,"read_ios":1,"write_ios":0},"mem_peak":12649492480},{"start":{"cpu_ms":32173.502,"read_bytes":1735200768,"write_bytes":253952,"read_ios":262377,"write_ios":4},"tries":[{"cpu_ms":1693641.053,"read_bytes":76957405184,"write_bytes":23904256,"read_ios":650626,"write_ios":607},{"cpu_ms":969097.155,"read_bytes":40960,"write_bytes":8749056,"read_ios":2,"write_ios":405},{"cpu_ms":986974.219,"read_bytes":299008,"write_bytes":10539008,"read_ios":11,"write_ios":425}],"after":{"cpu_ms":8.497,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":81148616704},{"start":{"cpu_ms":29532.54,"read_bytes":1664724992,"write_bytes":253952,"read_ios":255868,"write_ios":4},"tries":[{"cpu_ms":4986124.544,"read_bytes":77700149248,"write_bytes":66215936,"read_ios":653306,"write_ios":1968},{"cpu_ms":3304657.462,"read_bytes":25092096,"write_bytes":56528896,"read_ios":891,"write_ios":1971},{"cpu_ms":3305015.728,"read_bytes":10616832,"write_bytes":70430720,"read_ios":189,"write_ios":2700}],"after":{"cpu_ms":101.471,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":82107162624},{"start":{"cpu_ms":31595.077,"read_bytes":1699225600,"write_bytes":253952,"read_ios":257101,"write_ios":4},"tries":[{"cpu_ms":118571.202,"read_bytes":7697813504,"write_bytes":0,"read_ios":132155,"write_ios":0},{"cpu_ms":75849.282,"read_bytes":655360,"write_bytes":0,"read_ios":15,"write_ios":0},{"cpu_ms":75373.67,"read_bytes":4096,"write_bytes":0,"read_ios":1,"write_ios":0}],"after":{"cpu_ms":125.223,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":12500955136},{"start":{"cpu_ms":30762.952,"read_bytes":1700601856,"write_bytes":253952,"read_ios":257419,"write_ios":4},"tries":[{"cpu_ms":41447.907,"read_bytes":3299844096,"write_bytes":0,"read_ios":70423,"write_ios":0},{"cpu_ms":17495.879,"read_bytes":208896,"write_bytes":0,"read_ios":3,"write_ios":0},{"cpu_ms":16948.636,"read_bytes":339968,"write_bytes":0,"read_ios":3,"write_ios":0}],"after":{"cpu_ms":9.564,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":7442624512},{"start":{"cpu_ms":30939.66,"read_bytes":1700360192,"write_bytes":253952,"read_ios":257644,"write_ios":4},"tries":[{"cpu_ms":51226.538,"read_bytes":3645186048,"write_bytes":0,"read_ios":88779,"write_ios":0},{"cpu_ms":14126.19,"read_bytes":253952,"write_bytes":0,"read_ios":4,"write_ios":0},{"cpu_ms":12726.12,"read_bytes":212992,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":13.677,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8360710144},{"start":{"cpu_ms":31196.41,"read_bytes":1718763520,"write_bytes":253952,"read_ios":258085,"write_ios":4},"tries":[{"cpu_ms":160043.477,"read_bytes":14718664704,"write_bytes":0,"read_ios":230235,"write_ios":0},{"cpu_ms":75242.719,"read_bytes":180342784,"write_bytes":0,"read_ios":1605,"write_ios":0},{"cpu_ms":74183.875,"read_bytes":6737920,"write_bytes":0,"read_ios":53,"write_ios":0}],"after":{"cpu_ms":152.51,"read_bytes":262144,"write_bytes":0,"read_ios":2,"write_ios":0},"mem_peak":21468725248},{"start":{"cpu_ms":31150.28,"read_bytes":1713074176,"write_bytes":253952,"read_ios":258237,"write_ios":4},"tries":[{"cpu_ms":78230.9,"read_bytes":9366958080,"write_bytes":0,"read_ios":142346,"write_ios":0},{"cpu_ms":22569.852,"read_bytes":110592,"write_bytes":0,"read_ios":2,"write_ios":0},{"cpu_ms":21808.437,"read_bytes":147456,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":128.326,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":14571020288},{"start":{"cpu_ms":31032.326,"read_bytes":1709932544,"write_bytes":253952,"read_ios":258492,"write_ios":4},"tries":[{"cpu_ms":41713.913,"read_bytes":3295899648,"write_bytes":0,"read_ios":70404,"write_ios":0},{"cpu_ms":17443.039,"read_bytes":73728,"write_bytes":0,"read_ios":1,"write_ios":0},{"cpu_ms":17071.274,"read_bytes":843776,"write_bytes":0,"read_ios":32,"write_ios":0}],"after":{"cpu_ms":77.886,"read_bytes":131072,"write_bytes":0,"read_ios":1,"write_ios":0},"mem_peak":7460745216},{"start":{"cpu_ms":31624.157,"read_bytes":1714298880,"write_bytes":253952,"read_ios":258900,"write_ios":4},"tries":[{"cpu_ms":71983.733,"read_bytes":3851472896,"write_bytes":0,"read_ios":135606,"write_ios":0},{"cpu_ms":32318.168,"read_bytes":1708032,"write_bytes":0,"read_ios":77,"write_ios":0},{"cpu_ms":32861.476,"read_bytes":491520,"write_bytes":0,"read_ios":22,"write_ios":0}],"after":{"cpu_ms":151.058,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8495820800},{"start":{"cpu_ms":34037.644,"read_bytes":1792765952,"write_bytes":253952,"read_ios":260041,"write_ios":4},"tries":[{"cpu_ms":204908.677,"read_bytes":9700626432,"write_bytes":0,"read_ios":176179,"write_ios":0},{"cpu_ms":146980.284,"read_bytes":483328,"write_bytes":0,"read_ios":16,"write_ios":0},{"cpu_ms":144831.367,"read_bytes":192512,"write_bytes":0,"read_ios":5,"write_ios":0}],"after":{"cpu_ms":77.046,"read_bytes":1310720,"write_bytes":0,"read_ios":10,"write_ios":0},"mem_peak":14932418560},{"start":{"cpu_ms":31758.704,"read_bytes":1711333376,"write_bytes":253952,"read_ios":257392,"write_ios":4},"tries":[{"cpu_ms":54214.174,"read_bytes":3689033728,"write_bytes":0,"read_ios":124033,"write_ios":0},{"cpu_ms":11485.56,"read_bytes":4743168,"write_bytes":0,"read_ios":56,"write_ios":0},{"cpu_ms":10057.115,"read_bytes":262144,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":109.052,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":9836740608},{"start":{"cpu_ms":30300.377,"read_bytes":1684475904,"write_bytes":253952,"read_ios":254490,"write_ios":4},"tries":[{"cpu_ms":75604.162,"read_bytes":9437048832,"write_bytes":0,"read_ios":158700,"write_ios":0},{"cpu_ms":11982.939,"read_bytes":5898240,"write_bytes":0,"read_ios":52,"write_ios":0},{"cpu_ms":10346.775,"read_bytes":602112,"write_bytes":0,"read_ios":7,"write_ios":0}],"after":{"cpu_ms":92.38,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":14640644096},{"start":{"cpu_ms":30518.025,"read_bytes":1677295616,"write_bytes":253952,"read_ios":255052,"write_ios":4},"tries":[{"cpu_ms":34552.392,"read_bytes":3381166080,"write_bytes":0,"read_ios":83272,"write_ios":0},{"cpu_ms":9415.845,"read_bytes":724992,"write_bytes":0,"read_ios":43,"write_ios":0},{"cpu_ms":11173.446,"read_bytes":4825088,"write_bytes":0,"read_ios":71,"write_ios":0}],"after":{"cpu_ms":77.83,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":7841849344},{"start":{"cpu_ms":30625.043,"read_bytes":1695571968,"write_bytes":253952,"read_ios":257336,"write_ios":4},"tries":[{"cpu_ms":78509.73,"read_bytes":5778202624,"write_bytes":0,"read_ios":137716,"write_ios":0},{"cpu_ms":13849.352,"read_bytes":23990272,"write_bytes":0,"read_ios":209,"write_ios":0},{"cpu_ms":12978.984,"read_bytes":7340032,"write_bytes":0,"read_ios":83,"write_ios":0}],"after":{"cpu_ms":148.02,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":11833815040},{"start":{"cpu_ms":30709.109,"read_bytes":1687953408,"write_bytes":253952,"read_ios":257845,"write_ios":4},"tries":[{"cpu_ms":39327.17,"read_bytes":3388432384,"write_bytes":0,"read_ios":106101,"write_ios":0},{"cpu_ms":12173.258,"read_bytes":770048,"write_bytes":0,"read_ios":6,"write_ios":0},{"cpu_ms":11119.686,"read_bytes":262144,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":122.617,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":9916301312},{"start":{"cpu_ms":31119.335,"read_bytes":1678151680,"write_bytes":253952,"read_ios":254827,"write_ios":4},"tries":[{"cpu_ms":22657.731,"read_bytes":258621440,"write_bytes":0,"read_ios":48001,"write_ios":0},{"cpu_ms":10251.514,"read_bytes":331776,"write_bytes":0,"read_ios":3,"write_ios":0},{"cpu_ms":14108.217,"read_bytes":4784128,"write_bytes":0,"read_ios":120,"write_ios":0}],"after":{"cpu_ms":116.503,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8905531392},{"start":{"cpu_ms":30167.178,"read_bytes":1660141568,"write_bytes":253952,"read_ios":254115,"write_ios":4},"tries":[{"cpu_ms":28151.617,"read_bytes":1187581952,"write_bytes":0,"read_ios":48895,"write_ios":0},{"cpu_ms":1126.167,"read_bytes":176128,"write_bytes":0,"read_ios":9,"write_ios":0},{"cpu_ms":914.798,"read_bytes":40960,"write_bytes":0,"read_ios":8,"write_ios":0}],"after":{"cpu_ms":10.118,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":4927311872},{"start":{"cpu_ms":30483.738,"read_bytes":1692459008,"write_bytes":253952,"read_ios":255153,"write_ios":4},"tries":[{"cpu_ms":38915.26,"read_bytes":4537544704,"write_bytes":0,"read_ios":113775,"write_ios":0},{"cpu_ms":11196.031,"read_bytes":540672,"write_bytes":0,"read_ios":6,"write_ios":0},{"cpu_ms":10011.22,"read_bytes":69632,"write_bytes":0,"read_ios":1,"write_ios":0}],"after":{"cpu_ms":99.08,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":8933453824},{"start":{"cpu_ms":29805.548,"read_bytes":1667690496,"write_bytes":253952,"read_ios":254571,"write_ios":4},"tries":[{"cpu_ms":5143.908,"read_bytes":64839680,"write_bytes":0,"read_ios":8850,"write_ios":0},{"cpu_ms":1597.395,"read_bytes":1073152,"write_bytes":0,"read_ios":9,"write_ios":0},{"cpu_ms":1530.221,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0}],"after":{"cpu_ms":7.159,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3577765888},{"start":{"cpu_ms":31158.722,"read_bytes":1729335296,"write_bytes":253952,"read_ios":255271,"write_ios":4},"tries":[{"cpu_ms":8893.653,"read_bytes":439828480,"write_bytes":0,"read_ios":11951,"write_ios":0},{"cpu_ms":4117.647,"read_bytes":278208512,"write_bytes":0,"read_ios":5236,"write_ios":0},{"cpu_ms":3956.108,"read_bytes":289267712,"write_bytes":0,"read_ios":8472,"write_ios":0}],"after":{"cpu_ms":132.393,"read_bytes":21233664,"write_bytes":0,"read_ios":317,"write_ios":0},"mem_peak":4685643776},{"start":{"cpu_ms":29970.408,"read_bytes":1671045120,"write_bytes":253952,"read_ios":255042,"write_ios":4},"tries":[{"cpu_ms":6516.714,"read_bytes":136687616,"write_bytes":0,"read_ios":13794,"write_ios":0},{"cpu_ms":1616.591,"read_bytes":3006464,"write_bytes":0,"read_ios":52,"write_ios":0},{"cpu_ms":1615.329,"read_bytes":1843200,"write_bytes":0,"read_ios":29,"write_ios":0}],"after":{"cpu_ms":7.089,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3808694272},{"start":{"cpu_ms":30386.248,"read_bytes":1681793024,"write_bytes":253952,"read_ios":255556,"write_ios":4},"tries":[{"cpu_ms":6701.96,"read_bytes":136220672,"write_bytes":0,"read_ios":13780,"write_ios":0},{"cpu_ms":1680.105,"read_bytes":24752128,"write_bytes":0,"read_ios":395,"write_ios":0},{"cpu_ms":1619.345,"read_bytes":13221888,"write_bytes":0,"read_ios":158,"write_ios":0}],"after":{"cpu_ms":5.57,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3818651648},{"start":{"cpu_ms":29805.712,"read_bytes":1668288512,"write_bytes":253952,"read_ios":255345,"write_ios":4},"tries":[{"cpu_ms":5077.276,"read_bytes":57094144,"write_bytes":0,"read_ios":8724,"write_ios":0},{"cpu_ms":1552.285,"read_bytes":131072,"write_bytes":0,"read_ios":1,"write_ios":0},{"cpu_ms":1515.515,"read_bytes":131072,"write_bytes":0,"read_ios":1,"write_ios":0}],"after":{"cpu_ms":10.08,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3531284480},{"start":{"cpu_ms":30173.435,"read_bytes":1670639616,"write_bytes":253952,"read_ios":255574,"write_ios":4},"tries":[{"cpu_ms":4756.076,"read_bytes":50008064,"write_bytes":0,"read_ios":8474,"write_ios":0},{"cpu_ms":1517.031,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},{"cpu_ms":1482.754,"read_bytes":233472,"write_bytes":0,"read_ios":2,"write_ios":0}],"after":{"cpu_ms":8.246,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3531821056},{"start":{"cpu_ms":30032.615,"read_bytes":1673584640,"write_bytes":253952,"read_ios":255857,"write_ios":4},"tries":[{"cpu_ms":7059.737,"read_bytes":155070464,"write_bytes":0,"read_ios":13663,"write_ios":0},{"cpu_ms":2632.415,"read_bytes":51585024,"write_bytes":0,"read_ios":464,"write_ios":0},{"cpu_ms":3099.479,"read_bytes":86249472,"write_bytes":0,"read_ios":779,"write_ios":0}],"after":{"cpu_ms":6.988,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":3987017728},{"start":{"cpu_ms":31096.436,"read_bytes":1686339584,"write_bytes":253952,"read_ios":256048,"write_ios":4},"tries":[{"cpu_ms":6172.418,"read_bytes":72175616,"write_bytes":0,"read_ios":8889,"write_ios":0},{"cpu_ms":2231.601,"read_bytes":565248,"write_bytes":0,"read_ios":6,"write_ios":0},{"cpu_ms":2210.538,"read_bytes":692224,"write_bytes":0,"read_ios":10,"write_ios":0}],"after":{"cpu_ms":35.961,"read_bytes":409600,"write_bytes":0,"read_ios":27,"write_ios":0},"mem_peak":3624341504},{"start":{"cpu_ms":30614.542,"read_bytes":1676853248,"write_bytes":253952,"read_ios":256286,"write_ios":4},"tries":[{"cpu_ms":757022.212,"read_bytes":12581888000,"write_bytes":5832622080,"read_ios":208082,"write_ios":23679},{"cpu_ms":615467.863,"read_bytes":5017600,"write_bytes":5830623232,"read_ios":134,"write_ios":23783},{"cpu_ms":606417.086,"read_bytes":659456,"write_bytes":5835681792,"read_ios":36,"write_ios":23887}],"after":{"cpu_ms":196.132,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":52218183680},{"start":{"cpu_ms":31370.242,"read_bytes":1712484352,"write_bytes":253952,"read_ios":257796,"write_ios":4},"tries":[{"cpu_ms":338006.809,"read_bytes":25840201728,"write_bytes":0,"read_ios":359030,"write_ios":0},{"cpu_ms":325875.942,"read_bytes":15720448,"write_bytes":17616896,"read_ios":494,"write_ios":137},{"cpu_ms":318609.907,"read_bytes":1302528,"write_bytes":6033408,"read_ios":37,"write_ios":226}],"after":{"cpu_ms":245.462,"read_bytes":524288,"write_bytes":0,"read_ios":4,"write_ios":0},"mem_peak":57263906816},{"start":{"cpu_ms":31225.047,"read_bytes":1693732864,"write_bytes":253952,"read_ios":256732,"write_ios":4},"tries":[{"cpu_ms":361150.394,"read_bytes":24343228416,"write_bytes":0,"read_ios":382242,"write_ios":0},{"cpu_ms":261193.028,"read_bytes":264585216,"write_bytes":14594048,"read_ios":2241,"write_ios":151},{"cpu_ms":279509.077,"read_bytes":3125248,"write_bytes":3612672,"read_ios":39,"write_ios":208}],"after":{"cpu_ms":289.192,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":52330377216},{"start":{"cpu_ms":30543.055,"read_bytes":1688907776,"write_bytes":253952,"read_ios":256617,"write_ios":4},"tries":[{"cpu_ms":986299.112,"read_bytes":44338462720,"write_bytes":9676570624,"read_ios":431114,"write_ios":39201}],"after":{"cpu_ms":3677.069,"read_bytes":212938752,"write_bytes":0,"read_ios":1740,"write_ios":0},"mem_peak":72717238272},{"start":{"cpu_ms":31447.835,"read_bytes":1708261376,"write_bytes":253952,"read_ios":258235,"write_ios":4},"tries":[{"cpu_ms":704457.806,"read_bytes":21445832704,"write_bytes":23838830592,"read_ios":259287,"write_ios":95440}],"after":{"cpu_ms":2982.597,"read_bytes":66752512,"write_bytes":0,"read_ios":650,"write_ios":0},"mem_peak":73222287360},{"start":{"cpu_ms":30718.595,"read_bytes":1692479488,"write_bytes":253952,"read_ios":256777,"write_ios":4},"tries":[{"cpu_ms":714395.193,"read_bytes":17200201728,"write_bytes":15853899776,"read_ios":285082,"write_ios":63008}],"after":{"cpu_ms":138.731,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":55129145344},{"start":{"cpu_ms":32183.857,"read_bytes":1713786880,"write_bytes":253952,"read_ios":257963,"write_ios":4},"tries":[{"cpu_ms":635236.917,"read_bytes":14369001472,"write_bytes":9682292736,"read_ios":245965,"write_ios":40585}],"after":{"cpu_ms":70.938,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":51718971392},{"start":{"cpu_ms":32237.086,"read_bytes":1715511296,"write_bytes":253952,"read_ios":257969,"write_ios":4},"tries":[{"cpu_ms":240481.971,"read_bytes":14170001408,"write_bytes":0,"read_ios":250264,"write_ios":0},{"cpu_ms":202309.88,"read_bytes":21041152,"write_bytes":0,"read_ios":260,"write_ios":0},{"cpu_ms":214639.597,"read_bytes":561152,"write_bytes":16138240,"read_ios":44,"write_ios":71}],"after":{"cpu_ms":326.191,"read_bytes":0,"write_bytes":0,"read_ios":0,"write_ios":0},"mem_peak":42106683392},{"start":{"cpu_ms":30617.364,"read_bytes":1688952832,"write_bytes":253952,"read_ios":256275,"write_ios":4},"tries":[{"cpu_ms":1028448.738,"read_bytes":51194654720,"write_bytes":10290520064,"read_ios":486572,"write_ios":42323}],"after":{"cpu_ms":1834.742,"read_bytes":138211328,"write_bytes":25165824,"read_ios":1123,"write_ios":81},"mem_peak":79881019392}]
 }

@@ -4,7 +4,7 @@
 # stdin = one ES DSL body (the same dialect elastic/ uses). stdout = result rows.
 # stderr last line = curl %{time_total}.
 set -euo pipefail
-: "${QW_PORT:=7280}"; : "${QW_INDEX:=otel_logs}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 Q="http://127.0.0.1:${QW_PORT}/api/v1/_elastic/${QW_INDEX}/_search"
 
 q=$(cat)

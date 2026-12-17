@@ -33,7 +33,7 @@ import type { BenchAction } from '../../shared/model';
 import type { QueryPanelData } from './queryPanelData';
 
 interface ExplainModalProps {
-  /** `queryPanelData(ds, state)` — the same object the query panel renders. */
+  /** `queryPanelData(ds, engines, state)` — the same object the query panel renders. */
   qp: QueryPanelData | null;
   /** `state.explainOpen`. Never encoded in `?s=`: a link cannot open the modal. */
   open: boolean;

@@ -9,16 +9,17 @@ published scale (1B hot median 349 vs 489 ms, 10B 10 vs 22 timeouts) and 12%
 smaller on disk. Numbers line up with both TextBench's
 leaderboard and SereneDB's `results/`.
 
-Needs: `jq`, `wget`/`curl`, and `ss`/`fuser`/`lsof`. `./install` fetches
-the ClickHouse binary automatically if `$CLICKHOUSE_BIN` isn't set and
+Needs: `jq`, `wget`/`curl`, and `ss`/`fuser`/`lsof`. The default backend is
+the docker image; `CH_BACKEND=binary` runs the binary `CLICKHOUSE_BIN` names
+instead, and `./install` fetches it if `CLICKHOUSE_BIN` isn't set and
 `./clickhouse` doesn't exist (runs `curl https://clickhouse.com/ | sh`).
 
 ## Configuration
 
 | | |
 |---|---|
-| ClickHouse | `clickhouse/clickhouse-server:26.9.10.4` (latest stable release; set `CH_IMAGE` to override). It is the first 26.9 patch with the text index posting-list cache on by default ([ClickHouse#120677](https://github.com/ClickHouse/ClickHouse/pull/120677), backported in [ClickHouse#123759](https://github.com/ClickHouse/ClickHouse/pull/123759)) |
-| Merges | `./load` issues `SYSTEM STOP MERGES otel_logs` after the insert and `./start` re-issues it after every restart (the driver restarts the server before each 1B query and the setting does not persist). Without it the load leaves ~1000 parts that merge for the whole query phase, and every per-query restart aborts and restarts those merges, so the query phase measures the merge backlog |
+| ClickHouse | `clickhouse/clickhouse-server:26.11.13.2` (the newest stable release; set `CH_IMAGE` to override) |
+| Merges | `./load` issues `SYSTEM STOP MERGES otel_logs` after the insert and `./start` re-issues it after every restart (the driver restarts the server before each 1B query and the setting does not persist). Without it the load leaves ~1000 parts that merge for the whole query phase, and every per-query restart aborts and restarts those merges, so the query phase measures the merge backlog. `./settle` waits until the parts the merges during the insert replaced are gone (ClickHouse keeps them for `old_parts_lifetime`, 8 minutes), so the size holds the live parts only |
 | 10B cold ceiling | run with `SEARCHBENCH_COLD_TIMEOUT=180`: on dropped caches every scan query's first try takes over 60 s at 10B, and with the default 60 s ceiling a capped cold try ends the query and pads the hot tries with 60 s. The published 10B ClickHouse row was produced the same way (its file has cold values of 99 s and 180 s) |
 
 ## Run
@@ -36,11 +37,16 @@ SEARCHBENCH_DATASET=otel_logs_100k ./benchmark.sh
 
 | Var | Default | Meaning |
 |---|---|---|
-| `CLICKHOUSE_BIN` | `./clickhouse` | binary |
-| `CH_HOST` / `CH_TCP_PORT` / `CH_HTTP_PORT` | `127.0.0.1` / `9000` / `8123` | server endpoint |
-| `CH_DATA_DIR` | `./clickhouse_data` | datadir |
+| `CH_BACKEND` | `docker` | `docker` or `binary` |
+| `CH_IMAGE` / `CH_CONTAINER` | `clickhouse/clickhouse-server:26.11.13.2` / `searchbench-clickhouse` (s3: `searchbench-clickhouse-s3`, s3 remote: `searchbench-clickhouse-s3-remote`) | docker backend |
+| `CLICKHOUSE_BIN` | `./clickhouse` | binary backend |
+| `CH_HOST` / `CH_TCP_PORT` / `CH_HTTP_PORT` | `127.0.0.1` / `9000` / `8123` (s3: `9100` / `8133`, s3 remote: `9110` / `8143`) | server endpoint |
+| `CH_DATA_DIR` | `./clickhouse_data` (s3: `./clickhouse_data_s3`, s3 remote: `./clickhouse_data_s3_remote`) | datadir; the binary backend logs next to it |
 | `CH_LOAD_WORKERS` | `min(nproc,4)` | parallel parquet INSERTs |
 | `CH_INDEX_SETTING` | `enable_full_text_index=1` | text-index session flag |
+
+The values in parentheses are fixed: the variables set the local server only,
+so an s3 run never loads into it.
 
 `CH_INDEX_SETTING` is the only version-sensitive knob — override if a
 non-26.x build names the flag differently.
@@ -52,8 +58,17 @@ ranking. Those slots are `UNSUPPORTED:` sentinel lines that `./query`
 short-circuits to `null`, keeping the result array 14 rows long.
 
 Schema in [`create.sql`](create.sql); workload in
-[`queries.sql`](queries.sql). `./data-size` returns
-`sum(bytes_on_disk)` over active parts.
+[`queries.sql`](queries.sql). The driver measures the size as `du` of the data
+directory after `./settle` (see the top-level README).
+
+## S3 storage
+
+With `SEARCHBENCH_STORAGE=s3` (see the top-level README) `./load` puts the
+table on a disk on the driver's bucket prefix, read through a local cache of
+`SEARCHBENCH_S3_CACHE_GIB` (`disk = disk(type = cache, disk = disk(type = s3,
+…))` in the table's `SETTINGS`), on a server of its own: ports 9100 / 8133,
+`clickhouse_data_s3/`. The cache, which a restart keeps (`caches/` in the data
+directory), is emptied before every cold try.
 
 ## Phrase search (`matchPhrase`)
 
@@ -112,5 +127,6 @@ symlink itself.
 
 Note that `du` on the data directory overshoots badly mid-load (22 GB while
 ingesting 100M) because each INSERT block lands as its own part with its own
-index; background merges collapse them. `./data-size` reports active parts,
-which settle at 7.9 GB.
+index; background merges collapse them, and the parts they replace stay on disk
+until `old_parts_lifetime` passes. `./settle` waits for that, so the measured
+size holds the live parts only (7.9 GB of them at 100M).

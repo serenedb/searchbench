@@ -2,13 +2,7 @@
 # Launch OpenSearch container; idempotent via ./check
 set -euo pipefail
 cd "$(dirname "$0")"
-
-: "${OS_PORT:=9200}"
-: "${OS_DATA_DIR:=${PWD}/os-data}"
-: "${OS_IMAGE:=opensearchproject/opensearch:3.10.1}"
-: "${OS_CONTAINER:=searchbench-os}"
-# JVM heap; SEARCHBENCH_HEAP keeps ES/OS equal (both), OS_HEAP overrides one
-: "${OS_HEAP:=${SEARCHBENCH_HEAP:-30g}}"
+source ./_env.sh
 
 if ./check >/dev/null 2>&1; then
     echo "OS already up on :${OS_PORT}"
@@ -25,10 +19,27 @@ if docker inspect "$OS_CONTAINER" >/dev/null 2>&1 \
     docker rm -f "$OS_CONTAINER" >/dev/null
 fi
 
+# s3 storage: a warm node, which serves searchable snapshots through a file cache
+# of SEARCHBENCH_S3_CACHE_GIB, with the S3 client of the driver's store; the
+# store's keys go to the keystore once the node is up.
+s3=()
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    s3=(-e "transport.port=${OS_TRANSPORT_PORT}"
+        -e node.roles=cluster_manager,data,ingest,warm
+        -e "node.search.cache.size=${SEARCHBENCH_S3_CACHE_GIB:-64}gb"
+        -e "s3.client.default.endpoint=${SEARCHBENCH_S3_ENDPOINT#*://}"
+        -e "s3.client.default.protocol=${SEARCHBENCH_S3_ENDPOINT%%://*}"
+        -e "s3.client.default.path_style_access=$([[ "${SEARCHBENCH_S3_URL_STYLE:-path}" == path ]] && echo true || echo false)"
+        -e "s3.client.default.region=${SEARCHBENCH_S3_REGION:-us-east-1}"
+        -e AWS_EC2_METADATA_DISABLED=true)
+fi
+
 # Restart existing container, else create fresh
+created=no
 if docker inspect "$OS_CONTAINER" >/dev/null 2>&1; then
     docker start "$OS_CONTAINER" >/dev/null
 else
+    created=yes
     # Only data dir bind-mounted; GC logs stay in container (docker logs)
     # --network host: no NAT; bind via http.port, http.host=0.0.0.0
     docker run -d \
@@ -43,15 +54,23 @@ else
         --ulimit memlock=-1:-1 \
         --ulimit nofile=65535:65535 \
         -v "${OS_DATA_DIR}/data:/usr/share/opensearch/data" \
+        "${s3[@]}" \
         "$OS_IMAGE" >/dev/null
 fi
 
-for _ in $(seq 1 180); do
+for _ in $(seq 1 1800); do
     if ./check >/dev/null 2>&1; then
+        if [[ "$created" == yes && "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+            printf '%s' "$SEARCHBENCH_S3_ACCESS_KEY_ID" \
+              | docker exec -i "$OS_CONTAINER" bin/opensearch-keystore add --stdin --force s3.client.default.access_key
+            printf '%s' "$SEARCHBENCH_S3_SECRET_ACCESS_KEY" \
+              | docker exec -i "$OS_CONTAINER" bin/opensearch-keystore add --stdin --force s3.client.default.secret_key
+            curl -fsS -X POST "$OS_URL/_nodes/reload_secure_settings" >/dev/null
+        fi
         echo "OS up on :${OS_PORT} (backend=docker)"
         exit 0
     fi
-    sleep 1
+    sleep 0.1
 done
 
 echo "OS did not become healthy within 180s." >&2

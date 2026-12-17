@@ -6,13 +6,10 @@ import { Link, useInRouterContext } from 'react-router-dom';
 import { findService, GithubIcon, ServiceSwitcher, SereneLogo, useTheme } from '@serenedb/ui';
 import type { LinkRenderer, Theme } from '@serenedb/ui';
 import { takeRuns, type BenchRunOption } from '../../entities/results/model/source';
-import { SERVICE_ID } from '../../shared/config';
+import { REPO as SOURCE, SERVICE_ID } from '../../shared/config';
 import { Panel } from '../../shared/ui';
 
 const THEMES: readonly Theme[] = ['dark', 'light'];
-
-/* The benchmark harness and the UI live in this repository. */
-const SOURCE = 'https://github.com/serenedb/searchbench';
 
 /* How a run reads: `2026-09-21 · 38 engines`, and just `38 engines` when the
    rows carry no date.

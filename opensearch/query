@@ -7,8 +7,7 @@
 
 set -euo pipefail
 
-: "${OS_PORT:=9200}"
-OS_URL="http://127.0.0.1:${OS_PORT}"
+source "$(dirname "$0")/_env.sh"
 INDEX="otel_logs"
 
 # request_cache=false is belt-and-braces only: config/index_mapping.json already

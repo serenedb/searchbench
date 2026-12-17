@@ -49,23 +49,34 @@ queries_json() {
     } | jq -Rsc 'split("\n") | map(select(length > 0))'
 }
 
-# {load_time, data_size} from the authoritative load record, or {} if none.
+# The build's cost from the authoritative load record, or {} if none.
 # The copies inside a results file are a cache stamped at run time; the record in
 # results/load/ is the source of truth, so a corrected record reaches the UI
 # without re-running the benchmark. Precedence matches lib/benchmark.sh: a
-# build-specific record first, then the engine's default build -- which is how a
-# query-only variant (esql over the index dsl built) picks up the right number.
+# build-specific record first, then the engine's default build of the same
+# storage -- which is how a query-only variant (esql over the index dsl built)
+# picks up the right number, and why an s3 column never shows a local build's.
 load_overlay() {
-    local ed="$1" rf="$2" ds base stem slug cand
+    local ed="$1" rf="$2" ds base stem slug sfx="" st cand
     ds=$(jq -r '.dataset // empty' "$rf" 2>/dev/null || true)
     if [[ -z "$ds" ]]; then printf '{}'; return 0; fi
-    base="$(basename "$rf" .json)"
-    stem="${base%"$ds"}"; stem="${stem%_}"        # <engine>[_<version-slug>]
-    slug="${stem##*_}"
-    [[ "$slug" == "$stem" ]] && slug=""           # no version segment present
-    for cand in "$ed/results/load/${ds}${slug:+.$slug}.json" "$ed/results/load/${ds}.json"; do
+    st=$(jq -r '.storage // "local"' "$rf")
+    [[ "$st" != local ]] && sfx=".${st}"
+    if jq -e 'has("build")' "$rf" >/dev/null; then
+        slug=$(jq -r '.build' "$rf" | tr -d '\n' | tr -c 'A-Za-z0-9._-' '_')
+    else
+        # Written before the driver recorded `build`: the version slug of the name.
+        base="$(basename "$rf" .json)"
+        stem="${base%"$ds"}"; stem="${stem%_}"    # <engine>[_<version-slug>]
+        slug="${stem##*_}"
+        [[ "$slug" == "$stem" ]] && slug=""       # no version segment present
+    fi
+    for cand in "$ed/results/load/${ds}${slug:+.$slug}${sfx}.json" "$ed/results/load/${ds}${sfx}.json"; do
         if [[ -f "$cand" ]]; then
-            jq -c '{load_time, data_size}' "$cand" 2>/dev/null && return 0
+            jq -c '{load_time, data_size} + with_entries(select(.key |
+                IN("settle_time", "size_rule", "s3_provider", "object_size", "object_count", "s3_load", "s3_settle",
+                   "resources_load", "resources_settle", "load_mem_peak")))' \
+                "$cand" 2>/dev/null && return 0
         fi
     done
     printf '{}'
@@ -95,8 +106,15 @@ trap 'rm -f "$tmp"' EXIT
         engine="${f%%/*}"
         q="$(queries_json "$engine" "$f")"
         lo="$(load_overlay "$engine" "$f")"
+        # The page tells engines apart by name, so a named build, which runs beside the engine's default build,
+        # carries its build in the name, before the storage: "SereneDB main-5e99b03f7 (s3 local)".
         jq -c --arg src "$f" --argjson queries "$q" --argjson load "$lo" \
-           '. + {_source: $src, queries: $queries} + $load' "$f"
+           '. + {_source: $src, queries: $queries} + $load
+            | if (.build // "") == "" or (.system | type) != "string" then . else
+                .build as $b
+                | .system |= (capture("^(?<name>.*?)(?<storage> \\(s3 [a-z]+\\))?$")
+                              | "\(.name) \($b)\(.storage // "")")
+              end' "$f"
         # Warn (don't fail) on query/result count mismatch -- usually a parse gap.
         rlen=$(jq '.result | length' "$f")
         qlen=$(printf '%s' "$q" | jq 'length')
@@ -105,6 +123,13 @@ trap 'rm -f "$tmp"' EXIT
     printf '\n]\n'
 } > "$tmp"
 jq -e 'type == "array"' "$tmp" >/dev/null
+dups=$(jq -r 'map(select(.system != null)) | group_by([.dataset, .system]) | map(select(length > 1))[]
+              | "\(.[0].dataset) \(.[0].system): \(map(._source) | join(", "))"' "$tmp")
+if [[ -n "$dups" ]]; then
+    echo "results name the same engine twice on one dataset, which the page cannot tell apart:" >&2
+    sed 's/^/  /' <<< "$dups" >&2
+    exit 1
+fi
 chmod 644 "$tmp"
 mv "$tmp" "$out"
 

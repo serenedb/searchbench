@@ -17,10 +17,13 @@
 import {
   DEFAULT_SORT_ROW,
   type BenchState,
+  type BuildPart,
+  type Measure,
   type Metric,
   type PanelId,
   type Scale,
   type SortDir,
+  type StorageView,
   type Tab,
   type ValueMode,
 } from './state';
@@ -28,6 +31,10 @@ import {
 export type BenchAction =
   | { type: 'tab'; value: Tab }
   | { type: 'metric'; value: Metric }
+  | { type: 'measure'; value: Measure }
+  | { type: 'storage'; value: StorageView }
+  /** A price sheet id from `PRICE_SHEETS`. */
+  | { type: 'prices'; value: string }
   | { type: 'cells'; value: ValueMode }
   | { type: 'scale'; value: Scale }
   | { type: 'dataset'; name: string }
@@ -41,6 +48,8 @@ export type BenchAction =
   | { type: 'sortrow'; key: string }
   | { type: 'engsort'; sys: string }
   | { type: 'cell'; sys: string; id: string }
+  /** A summary cell: the requests of an engine's load, settle or restarts. */
+  | { type: 'detail'; sys: string; part: BuildPart }
   | { type: 'qp-close' }
   | { type: 'explain-open' }
   | { type: 'explain-close' }
@@ -62,6 +71,17 @@ export function benchReducer(state: BenchState, action: BenchAction): BenchState
 
     case 'metric':
       return { ...state, metric: action.value };
+
+    case 'measure':
+      return { ...state, measure: action.value };
+
+    // The selection survives: a selected engine outside the new view simply
+    // has no query panel until a view with it comes back.
+    case 'storage':
+      return { ...state, storage: action.value };
+
+    case 'prices':
+      return { ...state, prices: action.value };
 
     case 'cells':
       return { ...state, valueMode: action.value };
@@ -87,6 +107,7 @@ export function benchReducer(state: BenchState, action: BenchAction): BenchState
         // The selection names an engine × query in the old dataset; keeping it
         // would show another engine's query text under the same title.
         sel: null,
+        detail: null,
         explainOpen: false,
       };
 
@@ -145,10 +166,18 @@ export function benchReducer(state: BenchState, action: BenchAction): BenchState
       return { ...state, sortByEngine: action.sys, sortByEngineDir: 1 };
 
     case 'cell':
-      return { ...state, sel: { sys: action.sys, id: action.id } };
+      return { ...state, sel: { sys: action.sys, id: action.id }, detail: null };
+
+    case 'detail':
+      return {
+        ...state,
+        detail: { sys: action.sys, part: action.part },
+        sel: null,
+        explainOpen: false,
+      };
 
     case 'qp-close':
-      return { ...state, sel: null, explainOpen: false };
+      return { ...state, sel: null, detail: null, explainOpen: false };
 
     case 'explain-open':
       return { ...state, explainOpen: true };

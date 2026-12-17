@@ -11,7 +11,7 @@
 # the readiness probe; the index search is the belt-and-braces check, because
 # readyz can flip before the splits for a 138 GB index are actually queryable.
 set -euo pipefail
-: "${QW_PORT:=7280}"; : "${QW_INDEX:=otel_logs}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 Q="http://127.0.0.1:${QW_PORT}"
 
 curl -fsS --max-time 3 -o /dev/null "$Q/health/readyz"

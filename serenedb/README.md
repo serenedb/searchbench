@@ -1,7 +1,12 @@
 # SearchBench / SereneDB engine
 
-Runs the official SereneDB Docker image (`serenedb/serenedb:26.09.0`).
-Prereqs: `docker`, `psql`, `jq`.
+Runs the official SereneDB Docker image (`serenedb/serenedb:26.12.1`), or the
+serened binary `SERENED_BIN` names. Prereqs: `psql`, `jq`, and `docker` unless
+`SERENED_BIN` is set.
+
+`create.sql` uses the table DDL of SereneDB after 5de5ec020 (no
+`storage = 'search'`, `VACUUM (FLUSH_TABLE)`), and s3 storage needs tablespaces
+on object stores (45b6d2f19): 26.12.1 has both.
 
 `SEARCHBENCH_DATA_DIR` is the root data dir; the driver roots each scale
 under `.../<dataset>/` and the download step materializes the parquet there
@@ -22,11 +27,23 @@ build; omit it to re-run queries only against an already-loaded engine.
 The container runs with `--network host` (native latency); the corpus is
 identity-mounted read-only so `create.sql`'s `read_parquet` resolves inside it.
 
+After the load, `./settle` turns background compaction off, as ClickHouse's
+`./load` stops its merges, and waits until the compaction, cleanup and uploads
+already running have drained: the queries run against the segments the load
+left, with no compaction beside them, and the sizes are taken at rest.
+
+With `SEARCHBENCH_STORAGE=s3` (see the top-level README) the table goes to a
+tablespace on the driver's bucket prefix (`s3.sql`, the keys in a persistent
+secret), on a server of its own: port 5498, `serened_data_s3/`. The server's
+copies of object-store blocks, which a restart keeps
+(`temp/external_file_cache/`), are capped at `SEARCHBENCH_S3_CACHE_GIB` and
+deleted before every cold try.
+
 ## Version history
 
 Measured on `otel_logs_100m` (100M rows). The load records of every scale are
-in [`results/load/`](results/load): on 26.09.1, `otel_logs_1b` takes 9x the
-load time and 10x the size on disk, `otel_logs_10b` 88x and 100x.
+in [`results/load/`](results/load): on 26.12.1, `otel_logs_1b` takes 9x the
+load time and 10x the size on disk, `otel_logs_10b` 83x and 101x.
 
 | version | measured | 92/92 hot | load | on disk |
 |---|---|---:|---:|---:|
@@ -62,10 +79,14 @@ flag this one query; it is expected.
 
 | Var | Default | Meaning |
 |---|---|---|
-| `SERENED_IMAGE` | `serenedb/serenedb:26.09.0` | image |
-| `SERENED_CONTAINER` | `searchbench-serenedb` | container |
-| `SERENED_DATA_DIR` | `$PWD/serened_data` | host bind-mount data dir (→ `/var/lib/serenedb`); wiped by `./install` |
-| `PGPORT` | `5499` | pg-wire host port |
+| `SERENED_IMAGE` | `serenedb/serenedb:26.12.1` | image |
+| `SERENED_BIN` | — | run this serened binary instead of the image; its log and pid go next to the data dir |
+| `SERENED_CONTAINER` | `searchbench-serenedb` (s3: `searchbench-serenedb-s3`, s3 remote: `searchbench-serenedb-s3-remote`) | container |
+| `SERENED_DATA_DIR` | `serenedb/serened_data` (s3: `serened_data_s3`, s3 remote: `serened_data_s3_remote`) | data dir (docker: bind-mounted at `/var/lib/serenedb`); wiped by `./install` |
+| `PGPORT` | `5499` (s3: `5498`, s3 remote: `5497`) | pg-wire host port |
+
+The values in parentheses are fixed: the variables set the local server only,
+so an s3 run never loads into it.
 
 Schema + indexed expression in [`create.sql`](create.sql);
 workload in [`queries.sql`](queries.sql).

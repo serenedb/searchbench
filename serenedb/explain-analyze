@@ -5,10 +5,7 @@
 # NOTE: re-executes each query for real, adding a full extra run per query.
 set -uo pipefail
 
-: "${PGHOST:=127.0.0.1}"
-: "${PGPORT:=5499}"
-: "${PGUSER:=postgres}"
-: "${PGDATABASE:=postgres}"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
 q=$(cat)
 q=${q%;}   # drop trailing ';' to keep "EXPLAIN ANALYZE <q>;" well-formed

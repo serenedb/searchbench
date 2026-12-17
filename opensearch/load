@@ -7,8 +7,7 @@ cd "$(dirname "$0")"
 
 : "${SEARCHBENCH_DATASET:=otel_logs_1b}"
 : "${SEARCHBENCH_DATA_DIR:?SEARCHBENCH_DATA_DIR must be set to a directory containing part_*.parquet (no default)}"
-: "${OS_PORT:=9200}"
-OS_URL="http://127.0.0.1:${OS_PORT}"
+source ./_env.sh
 INDEX="otel_logs"
 
 if [[ "${SEARCHBENCH_SKIP_LOAD:-no}" == "yes" ]]; then
@@ -51,3 +50,27 @@ curl -fsS -X POST "$OS_URL/$INDEX/_flush"   >/dev/null
 # Sanity row count
 count=$(curl -fsS "$OS_URL/$INDEX/_count" | jq -r .count)
 echo "[load] $INDEX docs.count=$count"
+
+# s3 storage: snapshot the index to the driver's bucket prefix and serve it from
+# there: the local index goes, and the snapshot is mounted as a searchable
+# snapshot, whose blocks the node fetches into its file cache.
+if [[ "${SEARCHBENCH_STORAGE:-local}" == s3 ]]; then
+    repo="$OS_URL/_snapshot/searchbench"
+    jq -n --arg bucket "$SEARCHBENCH_S3_BUCKET" --arg base_path "$SEARCHBENCH_S3_PREFIX" \
+        '{type: "s3", settings: {bucket: $bucket, base_path: $base_path}}' \
+      | curl -fsS -X PUT "$repo" -H 'Content-Type: application/json' --data-binary @- >/dev/null
+    state=$(curl -fsS -X PUT "$repo/$INDEX?wait_for_completion=true" -H 'Content-Type: application/json' \
+        -d "{\"indices\": \"$INDEX\", \"include_global_state\": false}" | jq -r .snapshot.state)
+    [[ "$state" == SUCCESS ]] || { echo "snapshot of $INDEX ended $state" >&2; exit 1; }
+    uuid=$(curl -fsS "$OS_URL/$INDEX/_settings" | jq -r ".\"$INDEX\".settings.index.uuid")
+    curl -fsS -X DELETE "$OS_URL/$INDEX" >/dev/null
+    # the node removes a deleted index's files after the call returns
+    until docker run --rm --network none -v "${OS_DATA_DIR}/data:/d:ro" alpine \
+            sh -c "! ls -d /d/nodes/*/indices/$uuid >/dev/null 2>&1"; do
+        sleep 1
+    done
+    curl -fsS -X POST "$repo/$INDEX/_restore?wait_for_completion=true" -H 'Content-Type: application/json' \
+        -d "{\"indices\": \"$INDEX\", \"storage_type\": \"remote_snapshot\"}" >/dev/null
+    count=$(curl -fsS "$OS_URL/$INDEX/_count" | jq -r .count)
+    echo "[load] $INDEX mounted from the store: docs.count=$count"
+fi

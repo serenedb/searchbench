@@ -14,20 +14,33 @@
    which serialises to the identical `style` attribute. */
 
 import type { CSSProperties, ReactNode } from 'react';
-import { ratioBg } from '../../shared/lib/format';
-import { DEFAULT_SORT_ROW, type Metric, type ValueMode } from '../../shared/model';
+import { priceSheet } from '../../shared/config/prices';
+import { MEASURE_TEXT, ratioBg } from '../../shared/lib/format';
+import { DEFAULT_SORT_ROW, type Measure, type Metric, type ValueMode } from '../../shared/model';
 
 export interface TableLegendProps {
   metric: Metric;
+  measure: Measure;
+  /** `state.prices` — named when the cells are dollars. */
+  prices: string | null;
   valueMode: ValueMode;
   /** `state.sortRow` — the default order is the one that needs explaining. */
   sortRow: string;
+  /** Whether an engine on screen has its object-store requests counted. */
+  counted: boolean;
 }
 
 /** ui/index.html:658 — repeated verbatim on each of the five swatch items. */
 const item: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 4 };
 
-export function TableLegend({ metric, valueMode, sortRow }: TableLegendProps): ReactNode {
+export function TableLegend({
+  metric,
+  measure,
+  prices,
+  valueMode,
+  sortRow,
+  counted,
+}: TableLegendProps): ReactNode {
   /* Named only under the default order: every other order names itself, with
      the ▲ on the row label or the engine header it was clicked from, and this
      one has no row to put a mark on. Trailing separator, so it drops out of
@@ -36,18 +49,26 @@ export function TableLegend({ metric, valueMode, sortRow }: TableLegendProps): R
     sortRow === DEFAULT_SORT_ROW
       ? 'engines by queries supported, then finished, then geomean · '
       : '';
+  const text = MEASURE_TEXT[measure];
   const unit =
     valueMode === 'relative'
-      ? 'ratio to fastest'
-      : valueMode === 'ms'
-        ? 'absolute milliseconds'
-        : 'absolute seconds';
+      ? `ratio to ${text.best}`
+      : measure !== 'time'
+        ? text.unit
+        : valueMode === 'ms'
+          ? 'absolute milliseconds'
+          : 'absolute seconds';
+  /* Requests and cost only exist on object storage; a local engine's "n/a"
+     is the answer, said once here rather than in every cell. */
+  const scope =
+    measure === 'requests' || measure === 'cost' ? 'n/a = local storage, no requests · ' : '';
+  const sheet = measure === 'cost' ? `${priceSheet(prices).label} prices · ` : '';
 
   return (
     <div className="legend">
       <span style={item}>
         <span className="sw" style={{ background: ratioBg(1) }} />
-        fastest
+        {text.best}
       </span>
       <span style={item}>
         <span className="sw" style={{ background: ratioBg(2) }} />
@@ -65,8 +86,13 @@ export function TableLegend({ metric, valueMode, sortRow }: TableLegendProps): R
         <span className="sw" style={{ background: '#000' }} />💀 timed out (killed at its run's cap)
       </span>
       <span>
-        {metric} run · {unit} · {order}click a cell for its query · click a row label or engine
-        header to sort · drag a column to reorder
+        {metric} run · {unit} · {sheet}
+        {scope}
+        {order}
+        {counted
+          ? 'click a cell for its query and its S3 requests by operation, a Load, Settle or Engine start cell for theirs'
+          : 'click a cell for its query'}{' '}
+        · click a row label or engine header to sort · drag a column to reorder
       </span>
     </div>
   );

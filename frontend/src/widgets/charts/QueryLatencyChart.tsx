@@ -21,43 +21,55 @@
 
 import type { ReactNode } from 'react';
 import { engineColor, type EngineRow } from '../../entities/results';
-import { fmtSec } from '../../shared/lib/format';
-import { metricValue } from '../../shared/lib/metrics';
+import { MEASURE_TEXT, fmtMeasure, fmtMeasureUnit } from '../../shared/lib/format';
+import { NA, capOf, measureValue, timedOut, type MeasureOpts } from '../../shared/lib/metrics';
 import { niceLin, niceLog } from '../../shared/lib/scale';
-import type { Metric } from '../../shared/model';
 
 export interface QueryLatencyChartProps {
   /** Visible engines, in column order — `orderedVisible(...)`. */
   engines: EngineRow[];
   /** Visible query ids — `visibleQIDS(state.activeQTasks)`. */
   ids: readonly string[];
-  metric: Metric;
+  /** The run, the measure and the prices a bar is computed under. */
+  opts: MeasureOpts;
   /** `state.scale === 'log'`. */
   log: boolean;
+  /** The engine the pointer is on in a ranking: the others' bars fade. */
+  highlight?: string | null;
 }
 
 export function QueryLatencyChart({
   engines,
   ids,
-  metric,
+  opts,
   log,
+  highlight = null,
 }: QueryLatencyChartProps): ReactNode {
   let min = Infinity;
   let max = -Infinity;
+  let zeros = false;
   for (const id of ids) {
     for (const r of engines) {
-      const v = metricValue(r, id, metric);
+      const v = measureValue(r, id, opts);
       if (typeof v === 'number' && v > 0) {
         min = Math.min(min, v);
         max = Math.max(max, v);
       }
+      zeros ||= v === 0;
     }
   }
 
+  /* Hot tries served from an engine's own cache send the store nothing: an
+     all-zero chart is a finding, not missing data, and no axis can scale it. */
   if (!isFinite(min)) {
+    const label = MEASURE_TEXT[opts.measure].label;
     return (
       <div style={{ fontSize: 12.5, color: 'var(--mut)' }}>
-        No timing data for the selected engines.
+        {opts.measure === 'time'
+          ? 'No timing data for the selected engines.'
+          : zeros
+            ? `Every ${label} value of the selected engines is 0.`
+            : `No ${label} data for the selected engines.`}
       </div>
     );
   }
@@ -70,7 +82,10 @@ export function QueryLatencyChart({
       ? (Math.log10(vv) - Math.log10(sc.lo)) / (Math.log10(sc.hi) - Math.log10(sc.lo))
       : vv / sc.hi;
   };
-  const ticks = sc.ticks.map((t) => ({ y: (pos(t) * 100).toFixed(2), label: fmtSec(t) }));
+  const ticks = sc.ticks.map((t) => ({
+    y: (pos(t) * 100).toFixed(2),
+    label: fmtMeasure(opts.measure, t, 'sec'),
+  }));
   const chartMinW = 60 + ids.length * (engines.length * 11 + 16) + 'px';
 
   return (
@@ -128,26 +143,32 @@ export function QueryLatencyChart({
                   }}
                 >
                   {engines.map((e) => {
-                    const v = metricValue(e, id, metric);
+                    const v = measureValue(e, id, opts);
+                    const killed = timedOut(e, id, opts.metric)
+                      ? `timed out at the ${capOf(e, opts.metric)}s cap`
+                      : null;
                     if (typeof v !== 'number') {
                       return (
                         <div
                           key={e.system}
-                          title={`${e.system} · ${id}: —`}
+                          title={`${e.system} · ${id}: ${killed ?? (v === NA ? 'n/a' : '—')}`}
                           style={{ width: 9, height: '0%', background: 'transparent' }}
                         />
                       );
                     }
                     const p = Math.max(0, pos(v));
+                    const color = engineColor(e.system);
                     return (
                       <div
                         key={e.system}
-                        title={`${e.system} · ${id}: ${fmtSec(v)} s`}
+                        title={`${e.system} · ${id}: ${killed ? `${killed} after ` : ''}${fmtMeasureUnit(opts.measure, v)}`}
                         style={{
                           width: 9,
                           height: (p * 100).toFixed(2) + '%',
                           minHeight: p < 0.008 ? '2px' : '0',
-                          background: engineColor(e.system),
+                          background: killed ? '#000000' : color,
+                          boxShadow: killed ? `inset 0 0 0 1px ${color}` : undefined,
+                          opacity: highlight !== null && highlight !== e.system ? 0.2 : 1,
                         }}
                       />
                     );

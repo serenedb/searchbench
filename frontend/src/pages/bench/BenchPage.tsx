@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { DATASETS, SYSTEMS, qTasksFor, rowsFor, visibleQIDS } from '../../entities/results';
+import { DATASETS, SYSTEMS, qTasksFor, rowsIn, visibleQIDS } from '../../entities/results';
+import { PRICE_SHEETS } from '../../shared/config/prices';
 import { orderedVisible } from '../../shared/lib/ranking';
 import {
   curDataset,
@@ -8,12 +9,13 @@ import {
   useBenchState,
   type BenchEnv,
 } from '../../shared/model';
+import { detailPanelData } from '../../widgets/query-panel/detailPanelData';
 import { ExplainModal } from '../../widgets/query-panel/ExplainModal';
 import { QueryPanel } from '../../widgets/query-panel/QueryPanel';
 import { queryPanelData } from '../../widgets/query-panel/queryPanelData';
 import { CategoriesPanel } from '../../widgets/categories-panel/CategoriesPanel';
 import { ChartsPanel } from '../../widgets/charts';
-import { ConfigPanel } from '../../widgets/config-panel/ConfigPanel';
+import { ConfigPanel, STORAGE_VIEWS } from '../../widgets/config-panel/ConfigPanel';
 import { DatasetPanel } from '../../widgets/dataset-panel/DatasetPanel';
 import { BenchHeader } from '../../widgets/header/BenchHeader';
 import { ParticipantsPanel } from '../../widgets/participants-panel/ParticipantsPanel';
@@ -41,6 +43,7 @@ export function BenchPage() {
       datasets: DATASETS,
       systems: SYSTEMS,
       qTasks: qTasksFor(),
+      priceSheets: PRICE_SHEETS.map((s) => s.id),
     }),
     [],
   );
@@ -52,7 +55,10 @@ export function BenchPage() {
 
   const ds = curDataset(state.dataset, DATASETS);
   const ids = useMemo(() => visibleQIDS(state.activeQTasks), [state.activeQTasks]);
-  const engines = useMemo(() => orderedVisible(rowsFor(ds), ids, state), [ds, ids, state]);
+  const engines = useMemo(
+    () => orderedVisible(rowsIn(ds, state.storage), ids, state),
+    [ds, ids, state],
+  );
 
   if (!ds) {
     return (
@@ -80,10 +86,14 @@ export function BenchPage() {
     (['dataset', 'config', 'categories', 'participants'] as const).some(
       (id) => !isPanelHidden(state, id),
     );
-  const showQueryPanel = !state.max && !isPanelHidden(state, 'query');
   // Computed once and handed to both consumers, as `render()` did (:863, :870).
   // Unconditionally: `max` and `?hide=query` drop the panel, not the overlay.
-  const qp = queryPanelData(ds, state);
+  const qp = queryPanelData(ds, engines, state);
+  const dp = detailPanelData(ds, engines, state);
+  // `max` drops the empty panel only: a click on a cell still shows what it opened.
+  const showQueryPanel =
+    engines.length > 0 && !isPanelHidden(state, 'query') && (!state.max || qp !== null || dp !== null);
+  const counted = engines.some((e) => !!e.s3?.length || !!e.s3_load);
 
   return (
     <div className="sb-app">
@@ -113,9 +123,11 @@ export function BenchPage() {
             {/* `renderSidebar`'s panel list (:555-560): rendered in this order
                 whatever order they were built in, each one droppable by
                 `?hide=`. The `<aside>` above is the same function's wrapper. */}
-            {!isPanelHidden(state, 'dataset') && <DatasetPanel ds={ds} dispatch={dispatch} />}
+            {!isPanelHidden(state, 'dataset') && (
+              <DatasetPanel ds={ds} storage={state.storage} dispatch={dispatch} />
+            )}
             {!isPanelHidden(state, 'config') && (
-              <ConfigPanel state={state} dispatch={dispatch} />
+              <ConfigPanel ds={ds} state={state} dispatch={dispatch} />
             )}
             {!isPanelHidden(state, 'categories') && (
               <CategoriesPanel state={state} dispatch={dispatch} />
@@ -135,12 +147,22 @@ export function BenchPage() {
             minHeight: 0,
           }}
         >
-          {state.tab === 'table' ? (
+          {/* Only a storage with no rows in the dataset leaves no engine on
+              screen: the participants panel always keeps one shown. */}
+          {engines.length === 0 ? (
+            <div
+              data-empty="storage"
+              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mut)', fontSize: 13 }}
+            >
+              No {STORAGE_VIEWS.find((o) => o.v === state.storage)?.label ?? state.storage} results for {ds}: pick
+              another storage or dataset.
+            </div>
+          ) : state.tab === 'table' ? (
             <ResultsTable ds={ds} engines={engines} ids={ids} state={state} dispatch={dispatch} />
           ) : (
             <ChartsPanel ds={ds} engines={engines} ids={ids} state={state} dispatch={dispatch} />
           )}
-          {showQueryPanel && <QueryPanel qp={qp} dispatch={dispatch} />}
+          {showQueryPanel && <QueryPanel qp={qp} dp={dp} counted={counted} dispatch={dispatch} />}
         </main>
       </div>
 

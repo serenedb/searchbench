@@ -1,0 +1,107 @@
+{
+  "engine": "ClickHouse",
+  "dataset": "otel_logs_1b",
+  "build": "",
+  "storage": "s3-local",
+  "engine_version": "26.11.13.2",
+  "load_time": 423.024,
+  "settle_time": 539.593,
+  "data_size": 1394671616,
+  "size_rule": "du",
+  "os": "Ubuntu 24.04.5 LTS",
+  "date": "2026-12-08",
+  "loaded_by": "queries.sql",
+  "s3_provider": "minio",
+  "object_size": 57102592181,
+  "object_count": 116388,
+  "s3_load": {
+    "requests": {
+      "get": 68319,
+      "put": 232867,
+      "post": 325,
+      "delete": 28,
+      "list": 0,
+      "head": 0,
+      "other": 0
+    },
+    "by_api": {
+      "PutObject": 232381,
+      "GetObject": 68319,
+      "DeleteObject": 2,
+      "NewMultipartUpload": 153,
+      "PutObjectPart": 486,
+      "CompleteMultipartUpload": 150,
+      "DeleteMultipleObjects": 22,
+      "AbortMultipartUpload": 26
+    },
+    "bytes_in": 92244495829,
+    "bytes_out": 36062963383,
+    "errors": 0,
+    "status": {},
+    "objects": 232555,
+    "ranged": 68318,
+    "ttr_ms": {
+      "p50": 16.59,
+      "p99": 243.493,
+      "max": 117939.139,
+      "sum": 15524860.758
+    },
+    "ttfb_ms": {
+      "p50": 16.506,
+      "p99": 241.15,
+      "max": 816.916
+    },
+    "peak_inflight": 151
+  },
+  "s3_settle": {
+    "requests": {
+      "get": 0,
+      "put": 70,
+      "post": 1315,
+      "delete": 0,
+      "list": 0,
+      "head": 0,
+      "other": 0
+    },
+    "by_api": {
+      "PutObject": 62,
+      "NewMultipartUpload": 4,
+      "PutObjectPart": 8,
+      "CompleteMultipartUpload": 4,
+      "DeleteMultipleObjects": 1307
+    },
+    "bytes_in": 302715232,
+    "bytes_out": 154980,
+    "errors": 0,
+    "status": {},
+    "objects": 1373,
+    "ranged": 0,
+    "ttr_ms": {
+      "p50": 28.495,
+      "p99": 53.133,
+      "max": 192.589,
+      "sum": 39571.74
+    },
+    "ttfb_ms": {
+      "p50": 28.257,
+      "p99": 52.691,
+      "max": 192.544
+    },
+    "peak_inflight": 16
+  },
+  "resources_load": {
+    "cpu_ms": 11854617.584,
+    "read_bytes": 37831577600,
+    "write_bytes": 9447333888,
+    "read_ios": 332439,
+    "write_ios": 303435
+  },
+  "resources_settle": {
+    "cpu_ms": 308857.641,
+    "read_bytes": 344961024,
+    "write_bytes": 866869248,
+    "read_ios": 83679,
+    "write_ios": 172055
+  },
+  "load_mem_peak": 56947458048
+}

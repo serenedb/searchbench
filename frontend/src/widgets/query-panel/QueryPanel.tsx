@@ -28,21 +28,31 @@
 import type { Dispatch } from 'react';
 import type { BenchAction } from '../../shared/model';
 import { Panel } from '../../shared/ui';
+import type { DetailPanelData } from './detailPanelData';
+import { OperationTable } from './OperationTable';
 import type { QueryPanelData } from './queryPanelData';
 
 interface QueryPanelProps {
-  /** `queryPanelData(ds, state)`; null when no cell is selected. */
+  /** `queryPanelData(ds, engines, state)`; null when no query cell is selected. */
   qp: QueryPanelData | null;
+  /** `detailPanelData(ds, engines, state)`; null when no summary cell is selected. */
+  dp: DetailPanelData | null;
+  /** Whether an engine on screen has its object-store requests counted. */
+  counted: boolean;
   dispatch: Dispatch<BenchAction>;
 }
 
-export function QueryPanel({ qp, dispatch }: QueryPanelProps) {
+export function QueryPanel({ qp, dp, counted, dispatch }: QueryPanelProps) {
+  /* Taller only when there are requests to show by operation, so a results
+     file without them keeps the original's 186px strip. */
+  const height = (qp && qp.breakdown.length) || dp ? 'min(440px, 48vh)' : 186;
+  const head = qp ?? dp;
   return (
-    <Panel fillBody style={{ height: 186, flexShrink: 0, display: 'flex' }}>
+    <Panel fillBody style={{ height, flexShrink: 0, display: 'flex' }}>
       <div className="ph" style={{ padding: '6px 12px' }}>
         <span className="pr">&gt;</span>
-        <span className="pt">query</span>
-        {qp && (
+        <span className="pt">{dp ? 'requests' : 'query'}</span>
+        {head && (
           <>
             <span
               style={{
@@ -52,7 +62,7 @@ export function QueryPanel({ qp, dispatch }: QueryPanelProps) {
                 marginLeft: 6,
               }}
             >
-              {qp.title}
+              {head.title}
             </span>
             <span
               style={{
@@ -62,9 +72,9 @@ export function QueryPanel({ qp, dispatch }: QueryPanelProps) {
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {qp.meta}
+              {head.meta}
             </span>
-            {qp.hasPlan && (
+            {qp?.hasPlan && (
               <button
                 data-act="explain-open"
                 title="show the query plan (EXPLAIN)"
@@ -121,6 +131,19 @@ export function QueryPanel({ qp, dispatch }: QueryPanelProps) {
           >
             {qp.sql}
           </div>
+          {qp.breakdown.length > 0 && (
+            <div className="optables">
+              {qp.breakdown.map((t) => (
+                <OperationTable key={t.title} table={t} />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : dp ? (
+        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '10px 12px' }}>
+          <div className="optables">
+            <OperationTable table={dp.table} />
+          </div>
         </div>
       ) : (
         <div
@@ -135,7 +158,11 @@ export function QueryPanel({ qp, dispatch }: QueryPanelProps) {
           }}
         >
           <span style={{ color: 'var(--accent)', fontWeight: 700 }}>~$</span>
-          <span>select a query cell to view the executed query</span>
+          <span>
+            {counted
+              ? 'select a query cell for its query and its S3 requests by operation, or a Load, Settle or Engine start cell for theirs'
+              : 'select a query cell to view the executed query'}
+          </span>
           <span
             style={{
               display: 'inline-block',

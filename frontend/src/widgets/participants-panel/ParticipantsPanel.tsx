@@ -27,7 +27,7 @@
  */
 
 import type { Dispatch } from 'react';
-import { engineColor, rowsFor } from '../../entities/results';
+import { engineColor, rowsIn } from '../../entities/results';
 import { universeOrder } from '../../shared/lib/ranking';
 import { passesTagFilter } from '../../shared/lib/rows';
 import type { BenchAction, BenchState } from '../../shared/model';
@@ -47,7 +47,9 @@ export function ParticipantsPanel({
   state: BenchState;
   dispatch: Dispatch<BenchAction>;
 }) {
-  const rows = rowsFor(ds);
+  // The storage view's engines only: one hidden here stays hidden in the views
+  // that do not list it, the same way a hidden engine survives a dataset switch.
+  const rows = rowsIn(ds, state.storage);
   const order = universeOrder(rows, ids, state);
   // A Map, not `Object.fromEntries`: a system named "constructor" would be
   // truthy on a plain object without ever being in the dataset.

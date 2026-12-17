@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# s3 storage, server stopped: empty the file cache of searchable-snapshot blocks,
+# which a restart keeps, so a cold try reads the store.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./_env.sh
+docker run --rm -v "${OS_DATA_DIR}/data:/d" alpine sh -c 'rm -rf /d/nodes/*/cache'

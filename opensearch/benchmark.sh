@@ -7,4 +7,5 @@ export ENGINE_NAME="OpenSearch"
 export ENGINE_TAGS='["Java","Lucene","OpenSearch","REST"]'
 
 export SEARCHBENCH_QUERIES=queries.dsl
+export SEARCHBENCH_S3_SUPPORTED=yes
 exec ../lib/benchmark.sh "$@"

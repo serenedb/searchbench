@@ -14,7 +14,7 @@
      geo       `geomeanMap` once for the table (ui/index.html:616) rather than
                once per row: it is O(engines × queries), and the Geomean row
                would otherwise recompute it for every cell.
-     rows      `metricRows` — three summary rows and the per-query block, the
+     rows      `metricRows` — the summary rows and the per-query block, the
                latter already re-sorted if an engine column is the sort key.
 
    The section divider is drawn here rather than inside `TableRow` because it is
@@ -36,8 +36,8 @@
    while an engine is switched off does not move that engine when it comes back. */
 
 import { Fragment, useMemo, type Dispatch, type ReactNode } from 'react';
-import { NQ, rowsFor, type EngineRow } from '../../entities/results';
-import { geomeanMap } from '../../shared/lib/metrics';
+import { NQ, rowsIn, type EngineRow } from '../../entities/results';
+import { geomeanMap, type MeasureOpts } from '../../shared/lib/metrics';
 import { universeOrder } from '../../shared/lib/ranking';
 import type { BenchAction, BenchState } from '../../shared/model';
 import { MaxButton, Panel } from '../../shared/ui';
@@ -65,18 +65,20 @@ function colW(e: EngineRow): number {
 export function ResultsTable({ ds, engines, ids, state, dispatch }: ResultsTableProps): ReactNode {
   const gridCols = '196px ' + engines.map((e) => colW(e) + 'px').join(' ');
 
-  const geo = useMemo(() => geomeanMap(engines, ids, state.metric), [engines, ids, state.metric]);
+  const { metric, measure, prices } = state;
+  const opts = useMemo<MeasureOpts>(() => ({ metric, measure, prices }), [metric, measure, prices]);
+  const geo = useMemo(() => geomeanMap(engines, ids, opts), [engines, ids, opts]);
   const rows = useMemo(() => metricRows(ds, engines, ids, state), [ds, engines, ids, state]);
 
   /* ui/index.html:666-668. `renderCharts` prints the same caption from the same
      three lines (:734-737); both copy it, as the standalone did. */
   const shown = engines.length;
-  const total = rowsFor(ds).length;
+  const total = rowsIn(ds, state.storage).length;
   const vqN = ids.length;
   const metaText = `${ds} · ${shown === total ? total + ' engines' : shown + ' of ' + total + ' engines'} · ${vqN === NQ ? NQ + ' queries' : vqN + ' of ' + NQ + ' queries'} × 3 runs`;
 
   const handleReorder = (dragged: string, target: string) => {
-    const order = universeOrder(rowsFor(ds), ids, state).filter((s) => s !== dragged);
+    const order = universeOrder(rowsIn(ds, state.storage), ids, state).filter((s) => s !== dragged);
     const ti = order.indexOf(target);
     order.splice(ti < 0 ? order.length : ti, 0, dragged);
     dispatch({ type: 'reorder', order });
@@ -114,19 +116,28 @@ export function ResultsTable({ ds, engines, ids, state, dispatch }: ResultsTable
               engines={engines}
               gridCols={gridCols}
               geo={geo}
-              metric={state.metric}
+              opts={opts}
               valueMode={state.valueMode}
               sortRow={state.sortRow}
               sortDir={state.sortDir}
               sel={state.sel}
+              detail={state.detail}
               onSortRow={(key) => dispatch({ type: 'sortrow', key })}
               onSelect={(sys, id) => dispatch({ type: 'cell', sys, id })}
+              onDetail={(sys, part) => dispatch({ type: 'detail', sys, part })}
             />
           </Fragment>
         ))}
       </div>
 
-      <TableLegend metric={state.metric} valueMode={state.valueMode} sortRow={state.sortRow} />
+      <TableLegend
+        metric={state.metric}
+        measure={state.measure}
+        prices={state.prices}
+        valueMode={state.valueMode}
+        sortRow={state.sortRow}
+        counted={engines.some((e) => !!e.s3?.length || !!e.s3_load)}
+      />
     </Panel>
   );
 }

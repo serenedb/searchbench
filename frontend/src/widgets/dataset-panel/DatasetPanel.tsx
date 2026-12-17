@@ -9,17 +9,20 @@
  */
 
 import type { Dispatch } from 'react';
-import { DATASETS, datasetItems, rowsFor } from '../../entities/results';
+import { DATASETS, datasetItems, rowsIn } from '../../entities/results';
 import { fmtItems } from '../../shared/lib/format';
-import type { BenchAction } from '../../shared/model';
+import type { BenchAction, StorageView } from '../../shared/model';
 import { Panel } from '../../shared/ui/Panel';
 
 export function DatasetPanel({
   ds,
+  storage,
   dispatch,
 }: {
   /** The resolved current dataset — `curDataset(state.dataset, DATASETS)`. */
   ds: string | null;
+  /** The engine count is of the storage view, the columns a click would show. */
+  storage: StorageView;
   dispatch: Dispatch<BenchAction>;
 }) {
   return (
@@ -91,7 +94,9 @@ export function DatasetPanel({
                   {items ? fmtItems(items) + ' items' : 'dataset'}
                 </span>
               </span>
-              <span style={{ fontSize: 10, color: 'var(--mut)' }}>{rowsFor(name).length} eng</span>
+              <span style={{ fontSize: 10, color: 'var(--mut)' }}>
+                {rowsIn(name, storage).length} eng
+              </span>
             </button>
           );
         })}
