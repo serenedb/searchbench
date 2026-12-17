@@ -106,8 +106,15 @@ trap 'rm -f "$tmp"' EXIT
         engine="${f%%/*}"
         q="$(queries_json "$engine" "$f")"
         lo="$(load_overlay "$engine" "$f")"
+        # The page tells engines apart by name, so a named build, which runs beside the engine's default build,
+        # carries its build in the name, before the storage: "SereneDB main-5e99b03f7 (s3 local)".
         jq -c --arg src "$f" --argjson queries "$q" --argjson load "$lo" \
-           '. + {_source: $src, queries: $queries} + $load' "$f"
+           '. + {_source: $src, queries: $queries} + $load
+            | if (.build // "") == "" or (.system | type) != "string" then . else
+                .build as $b
+                | .system |= (capture("^(?<name>.*?)(?<storage> \\(s3 [a-z]+\\))?$")
+                              | "\(.name) \($b)\(.storage // "")")
+              end' "$f"
         # Warn (don't fail) on query/result count mismatch -- usually a parse gap.
         rlen=$(jq '.result | length' "$f")
         qlen=$(printf '%s' "$q" | jq 'length')
@@ -116,6 +123,13 @@ trap 'rm -f "$tmp"' EXIT
     printf '\n]\n'
 } > "$tmp"
 jq -e 'type == "array"' "$tmp" >/dev/null
+dups=$(jq -r 'map(select(.system != null)) | group_by([.dataset, .system]) | map(select(length > 1))[]
+              | "\(.[0].dataset) \(.[0].system): \(map(._source) | join(", "))"' "$tmp")
+if [[ -n "$dups" ]]; then
+    echo "results name the same engine twice on one dataset, which the page cannot tell apart:" >&2
+    sed 's/^/  /' <<< "$dups" >&2
+    exit 1
+fi
 chmod 644 "$tmp"
 mv "$tmp" "$out"
 

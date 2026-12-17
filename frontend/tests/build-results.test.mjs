@@ -30,6 +30,35 @@ test('assembler includes query text and provenance, and preserves output on fail
   assert.equal(readFileSync(output, 'utf8'), before);
 });
 
+test('a named build gets a name of its own beside the default build, and two rows of one name fail', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'searchbench-results-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'frontend'));
+  mkdirSync(join(root, 'engine/results'), { recursive: true });
+  const script = join(root, 'frontend/build_results');
+  copyFileSync(new URL('../build_results', import.meta.url), script);
+  writeFileSync(join(root, 'engine/queries.sql'), 'SELECT 1;\n');
+  const row = (system, storage, build) => JSON.stringify({
+    system, dataset: 'otel_logs_1m', build, storage, result: [[1, 1, 1]], load_time: 0, data_size: 0,
+  });
+  writeFileSync(join(root, 'engine/results/engine_otel_logs_1m.json'), row('Engine', 'local', ''));
+  writeFileSync(join(root, 'engine/results/engine_otel_logs_1m.main-1.json'), row('Engine', 'local', 'main-1'));
+  writeFileSync(join(root, 'engine/results/engine_s3-local_otel_logs_1m.json'),
+    row('Engine (s3 local)', 's3-local', ''));
+  writeFileSync(join(root, 'engine/results/engine_s3-local_otel_logs_1m.main-1.json'),
+    row('Engine (s3 local)', 's3-local', 'main-1'));
+  execFileSync('bash', [script], { cwd: tmpdir() });
+  const output = join(root, 'frontend/results.json');
+  const before = readFileSync(output, 'utf8');
+  assert.deepEqual(JSON.parse(before).map((r) => r.system).sort(),
+    ['Engine', 'Engine (s3 local)', 'Engine main-1', 'Engine main-1 (s3 local)']);
+  writeFileSync(join(root, 'engine/results/engine_again_otel_logs_1m.json'), row('Engine', 'local', ''));
+  const again = spawnSync('bash', [script], { encoding: 'utf8' });
+  assert.notEqual(again.status, 0);
+  assert.match(again.stderr, /otel_logs_1m Engine: engine\/results\/engine_again_otel_logs_1m\.json, engine\/results\/engine_otel_logs_1m\.json/);
+  assert.equal(readFileSync(output, 'utf8'), before);
+});
+
 test('a row takes the load record of its own build and storage, never the other storage', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'searchbench-results-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
