@@ -15,13 +15,8 @@ DROP TEXT SEARCH DICTIONARY IF EXISTS en;
 -- is required for correctness: without it, conjoined multi-term predicates lose
 -- rows ('connmmm cannection' matches levenshtein+starts_with via two different
 -- tokens and must still count once).
-CREATE TEXT SEARCH DICTIONARY en (
-    template  = 'split_by_non_alpha',
-    case      = 'lower',
-    frequency = true,        -- frequency + norm: BM25 scoring (top_k)
-    norm      = true,
-    position  = true         -- phrase queries; enlarges the index
-);
+-- frequency + norm: BM25 scoring (top_k); position: phrase queries, enlarges the index.
+CREATE TEXT SEARCH DICTIONARY en AS split_by_non_alpha(case := 'lower') WITH (frequency, norm, position);
 
 -- Ingest source only; queries read otel_logs_idx.
 CREATE VIEW otel_logs AS
@@ -45,8 +40,6 @@ FROM read_parquet(:'parquet_glob');
 
 CREATE TABLE otel_logs_idx
 WITH (
-    storage = 'search',
-    refresh_interval    = 10000,
     compaction_interval = 5000,
     optimize_top_k = 'bm25(1.2, 0.75)'
 ) AS
@@ -58,4 +51,4 @@ CREATE INDEX otel_logs_search_inv ON otel_logs_idx USING inverted(
 
 INSERT INTO otel_logs_idx SELECT * FROM otel_logs;
 
-VACUUM (REFRESH_TABLE) otel_logs_idx;
+VACUUM (FLUSH_TABLE) otel_logs_idx;

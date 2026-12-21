@@ -4,9 +4,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-: "${SERENED_IMAGE:=serenedb/serenedb:26.09.0}"
+: "${SERENED_IMAGE:=serenedb/serenedb:26.12.1}"
 : "${SERENED_CONTAINER:=searchbench-serenedb}"
 : "${SERENED_DATA_DIR:=${PWD}/serened_data}"
+
+if [[ -n "${SERENED_BIN:-}" ]]; then
+    "$SERENED_BIN" --version >/dev/null
+    command -v psql >/dev/null || { echo "psql not on PATH" >&2; exit 1; }
+    command -v jq   >/dev/null || { echo "jq not on PATH"   >&2; exit 1; }
+    ./stop
+    rm -rf "$SERENED_DATA_DIR"
+    echo "SereneDB backend: $SERENED_BIN"
+    exit 0
+fi
 
 command -v docker >/dev/null || { echo "docker not on PATH" >&2; exit 1; }
 command -v psql   >/dev/null || { echo "psql not on PATH"   >&2; exit 1; }

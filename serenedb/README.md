@@ -1,6 +1,6 @@
 # SearchBench / SereneDB engine
 
-Runs the official SereneDB Docker image (`serenedb/serenedb:26.09.0`).
+Runs the official SereneDB Docker image (`serenedb/serenedb:26.12.1`), or a local `serened` with `SERENED_BIN`. `create.sql` takes the syntax of 26.12: the dictionary is `AS split_by_non_alpha(...) WITH (...)`, and the table has no `storage`, `refresh_interval` or `VACUUM (REFRESH_TABLE)` any more; the 26.09 results below were measured with the syntax of their release. `create_view.sql` still has 26.09's.
 Prereqs: `docker`, `psql`, `jq`.
 
 `SEARCHBENCH_DATA_DIR` is the root data dir; the driver roots each scale
@@ -62,7 +62,8 @@ flag this one query; it is expected.
 
 | Var | Default | Meaning |
 |---|---|---|
-| `SERENED_IMAGE` | `serenedb/serenedb:26.09.0` | image |
+| `SERENED_BIN` | | a local `serened` to run instead of the image, as SereneDB's CI does with its own build |
+| `SERENED_IMAGE` | `serenedb/serenedb:26.12.1` | image |
 | `SERENED_CONTAINER` | `searchbench-serenedb` | container |
 | `SERENED_DATA_DIR` | `$PWD/serened_data` | host bind-mount data dir (→ `/var/lib/serenedb`); wiped by `./install` |
 | `PGPORT` | `5499` | pg-wire host port |
