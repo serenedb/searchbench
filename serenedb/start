@@ -4,7 +4,7 @@ set -euo pipefail
 
 : "${PGHOST:=127.0.0.1}"
 : "${PGPORT:=5499}"
-: "${SERENED_IMAGE:=serenedb/serenedb:26.09.0}"
+: "${SERENED_IMAGE:=serenedb/serenedb:26.12.1}"
 : "${SERENED_CONTAINER:=searchbench-serenedb}"
 : "${SERENED_DATA_DIR:=${PWD}/serened_data}"
 
@@ -12,8 +12,12 @@ if psql -h "$PGHOST" -p "$PGPORT" -U postgres -d postgres -c 'SELECT 1' >/dev/nu
     exit 0
 fi
 
+if [[ -n "${SERENED_BIN:-}" ]]; then
+    mkdir -p "$SERENED_DATA_DIR"
+    nohup "$SERENED_BIN" "$SERENED_DATA_DIR" --listen="postgres://127.0.0.1:${PGPORT}" >>serened.log 2>&1 &
+    echo $! > serened.pid
 # Restart the existing container if present, else create it fresh.
-if docker inspect "$SERENED_CONTAINER" >/dev/null 2>&1; then
+elif docker inspect "$SERENED_CONTAINER" >/dev/null 2>&1; then
     docker start "$SERENED_CONTAINER" >/dev/null
 else
     mkdir -p "$SERENED_DATA_DIR"; chmod 777 "$SERENED_DATA_DIR"
@@ -44,5 +48,9 @@ for _ in $(seq 1 180); do
     sleep 1
 done
 echo "SereneDB did not become ready within 180s" >&2
-docker logs --tail 50 "$SERENED_CONTAINER" 2>&1 >&2 || true
+if [[ -n "${SERENED_BIN:-}" ]]; then
+    tail -n 50 serened.log >&2 || true
+else
+    docker logs --tail 50 "$SERENED_CONTAINER" 2>&1 >&2 || true
+fi
 exit 1
