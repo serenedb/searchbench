@@ -36,6 +36,19 @@ automatically via `--ulimit memlock=-1:-1`.
 | `ES_IMAGE` | `…/elasticsearch:9.5.7` | image |
 | `ES_CONTAINER` | `searchbench-es` | container |
 
+The join dimension index `trace_lookup` is built by [`build_lookup.py`](build_lookup.py)
+at the end of `./load`: one small document per relevant trace, with the bulks sent by 8
+concurrent threads. `LOOKUP JOIN` finds the matching document through the `TraceId`
+keyword index and reads the flags from doc values, so the documents have an
+auto-generated `_id` and `_source` is disabled. A failed bulk fails the build (it is not
+retried, so a retry cannot create duplicate documents). The lookup index is merged to
+one segment (recommended).
+
+| Var | Default | Meaning |
+|---|---|---|
+| `LOOKUP_THREADS` | `8` | concurrent bulk senders (`1` = one request in flight) |
+| `LOOKUP_BULK` | `20000` | documents per bulk |
+
 ## Hand-running queries
 
 `./query` auto-detects: lines starting with `{` → DSL POST to `_search`,
