@@ -8,7 +8,7 @@ set -euo pipefail
 : "${SERENED_CONTAINER:=searchbench-serenedb}"
 : "${SERENED_DATA_DIR:=${PWD}/serened_data}"
 
-if psql -h "$PGHOST" -p "$PGPORT" -U postgres -d postgres -c 'SELECT 1' >/dev/null 2>&1; then
+if (exec 3<>"/dev/tcp/$PGHOST/$PGPORT") 2>/dev/null; then
     exit 0
 fi
 
@@ -43,9 +43,9 @@ else
         "$SERENED_IMAGE" >/dev/null
 fi
 
-for _ in $(seq 1 180); do
+for _ in $(seq 1 1800); do
     psql -h "$PGHOST" -p "$PGPORT" -U postgres -d postgres -c 'SELECT 1' >/dev/null 2>&1 && exit 0
-    sleep 1
+    sleep 0.1
 done
 echo "SereneDB did not become ready within 180s" >&2
 if [[ -n "${SERENED_BIN:-}" ]]; then
