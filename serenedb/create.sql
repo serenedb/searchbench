@@ -21,21 +21,21 @@ CREATE TEXT SEARCH DICTIONARY en AS split_by_non_alpha(case := 'lower') WITH (fr
 -- Ingest source only; queries read otel_logs_idx.
 CREATE VIEW otel_logs AS
 SELECT
-    timestamp as Timestamp,
-    traceid as TraceId,
-    spanid as SpanId,
-    traceflags as TraceFlags,
-    severityText as SeverityText,
-    severityNumber::INTEGER as SeverityNumber,
-    serviceName as ServiceName,
-    body as Body,
-    resourceschemaurl as ResourceSchemaUrl,
-    resourceattributes as ResourceAttributes,
-    scopeschemaurl as ScopeSchemaUrl,
-    scopename as ScopeName,
-    scopeversion as ScopeVersion,
-    scopeattributes as ScopeAttributes,
-    logattributes as LogAttributes
+    "Timestamp" as Timestamp,
+    "TraceId" as TraceId,
+    "SpanId" as SpanId,
+    "TraceFlags" as TraceFlags,
+    "SeverityText" as SeverityText,
+    "SeverityNumber"::INTEGER as SeverityNumber,
+    "ServiceName" as ServiceName,
+    "Body" as Body,
+    "ResourceSchemaUrl" as ResourceSchemaUrl,
+    "ResourceAttributes" as ResourceAttributes,
+    "ScopeSchemaUrl" as ScopeSchemaUrl,
+    "ScopeName" as ScopeName,
+    "ScopeVersion" as ScopeVersion,
+    "ScopeAttributes" as ScopeAttributes,
+    "LogAttributes" as LogAttributes
 FROM read_parquet(:'parquet_glob');
 
 CREATE TABLE otel_logs_idx
