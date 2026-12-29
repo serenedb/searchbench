@@ -29,7 +29,7 @@ second terminal.
 |---|---|---|
 | `SERENED_IMAGE` | `serenedb/serenedb:26.07.5` | serened image used as parquet reader |
 | `PGPORT` | `5456` | host port (5455 is SereneDB's) |
-| `PARADE_IMAGE` | `paradedb/paradedb:0.27.1-pg18` | pg_search 0.27.1 on PG 18 (pinned) |
+| `PARADE_IMAGE` | `paradedb/paradedb:0.28.4-pg19` | pg_search 0.28.4 on PG 19 (pinned) |
 | `PARADE_CONTAINER` | `searchbench-paradedb` | container name |
 | `PARADE_DATA_DIR` | `$PWD/paradedb_data` | host bind-mount data dir; wiped by `./install` |
 | `PARADE_LOAD_JOBS` | `16` | parallel ingest streams |

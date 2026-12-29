@@ -14,11 +14,11 @@
 export PGHOST PGPORT PGUSER PGDATABASE
 
 # --- Docker deployment --------------------------------------------------------
-# Pinned pg_search 0.27.1 on PG 18.
+# Pinned pg_search 0.28.4 on PG 19.
 # Tokenization = lowercase + split-on-non-alphanum (ClickHouse splitByNonAlpha,
 # SereneDB ts_split_by_non_alpha); pg_search maps pdb.simple -> its `default`
 # SimpleTokenizer.
-: "${PARADE_IMAGE:=paradedb/paradedb:0.27.1-pg18}"
+: "${PARADE_IMAGE:=paradedb/paradedb:0.28.4-pg19}"
 : "${PARADE_CONTAINER:=searchbench-paradedb}"
 # Host bind-mount under repo (/mnt/data, 1.5 TB), NOT a docker named volume
 # (those land on /var/lib/docker on small root disk). Named volume on root is
