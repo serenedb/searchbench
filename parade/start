@@ -15,6 +15,11 @@ if docker ps -a --format '{{.Names}}' | grep -qx "$PARADE_CONTAINER"; then
     exit 0
 fi
 
+# PG 19 splits io_workers into lower and upper bounds.
+if [[ "$PARADE_IMAGE" == *-pg19* ]]; then
+    PG_TUNE_FLAGS=("${PG_TUNE_FLAGS[@]/#io_workers=/io_max_workers=}" -c "io_min_workers=$PG_TUNE_IO_WORKERS")
+fi
+
 # Fresh spawn. HOST_AUTH_METHOD=trust: passwordless psql -U postgres, matching SereneDB adapter.
 # --network host ignores -p, so listen on $PGPORT via `-c port=`.
 # Bind-mount under /mnt/data (see common.sh); image runs as root and chowns PGDATA on init,
