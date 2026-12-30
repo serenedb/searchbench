@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run one Solr query; stdin = one JSON Request API body; stderr last line = curl %{time_total}.
+set -euo pipefail
+: "${SOLR_PORT:=8983}"
+q=$(cat)
+# the per-minute range facet needs the span of the corpus; 1b is 30 minutes of logs, each further billion adds 30 more
+case "${SEARCHBENCH_DATASET:-otel_logs_1b}" in
+    otel_logs_100k|otel_logs_1m|otel_logs_10m) end=2025-09-23T00:01:00Z ;;
+    otel_logs_100m) end=2025-09-23T00:04:00Z ;;
+    otel_logs_1b)   end=2025-09-23T00:30:00Z ;;
+    *)              echo "unsupported dataset for one core: $SEARCHBENCH_DATASET" >&2; exit 1 ;;
+esac
+q=${q//@END@/$end}
+resp=$(curl -fsS -w '\n%{time_total}' -X POST "http://127.0.0.1:${SOLR_PORT}/solr/otel_logs/query" \
+    -H 'Content-Type: application/json' --data-binary "$q")
+rt=$(printf '%s\n' "$resp" | tail -n1)
+body=$(printf '%s\n' "$resp" | sed '$d')
+if jq -e '.responseHeader.partialResults' >/dev/null <<<"$body"; then echo "partial results" >&2; exit 1; fi
+# group_by -> buckets; join -> distinct traces; top_k/recent -> documents; count -> total
+join=false; [[ $q == *'unique(TraceId)'* ]] && join=true
+jq -c --argjson join "$join" '
+  if $join then .facets.traces // 0
+  elif (.facets != null) then
+    [ .facets | to_entries[] | select(.value | type == "object") | .value.buckets[]? as $b
+      | ([$b | to_entries[] | select((.value | type) == "object" and (.value | has("buckets"))) | .value.buckets[]]) as $sub
+      | if ($sub | length) > 0
+        then $sub[] | {key: "\($b.val)|\(.val)", doc_count: .count, nested: true}
+        else {key: $b.val, doc_count: $b.count} end ]
+    | if any(.[]; .nested) then (sort_by(-.doc_count) | .[:20] | map(del(.nested))) else . end
+    | .[]
+  elif ((.response.docs | length) > 0) then .response.docs[]
+  else .response.numFound end
+' <<<"$body"
+printf '%s\n' "$rt" >&2

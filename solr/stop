@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${SOLR_CONTAINER:=searchbench-solr}"
+docker inspect "$SOLR_CONTAINER" >/dev/null 2>&1 && docker stop --time 60 "$SOLR_CONTAINER" >/dev/null 2>&1 || true

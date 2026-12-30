@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${SOLR_PORT:=8983}"
+curl -fsS "http://127.0.0.1:${SOLR_PORT}/solr/admin/cores?action=STATUS&core=otel_logs" | jq -r '.status.otel_logs.index.sizeInBytes'

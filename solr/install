@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Check host prereqs for the Solr adapter (docker backend).
+set -euo pipefail
+: "${SOLR_IMAGE:=solr:10.1.0}"
+for tool in curl jq python3 docker; do
+    command -v "$tool" >/dev/null || { echo "ERROR: required tool not on PATH: $tool" >&2; exit 1; }
+done
+"${SEARCHBENCH_PYTHON:-python3}" -c "import pyarrow, requests" || { echo "ERROR: pyarrow and requests needed" >&2; exit 1; }
+docker pull --quiet "$SOLR_IMAGE" >/dev/null
+# the index lives in the container: remove it, so a new run starts empty
+docker rm -fv "${SOLR_CONTAINER:-searchbench-solr}" >/dev/null 2>&1 || true
