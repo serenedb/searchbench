@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${SOLR_PORT:=8983}"
+curl -fsS "http://127.0.0.1:${SOLR_PORT}/solr/admin/info/system" | jq -r '.lucene."solr-spec-version"'

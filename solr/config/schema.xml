@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="otel_logs" version="1.6">
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="pint" class="solr.IntPointField" docValues="true"/>
+  <fieldType name="plong" class="solr.LongPointField" docValues="true"/>
+  <fieldType name="pdate" class="solr.DatePointField" docValues="true"/>
+  <!-- the same tokens as the OpenSearch adapter: split on whitespace, punctuation and symbols, then lowercase -->
+  <fieldType name="body" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="[\p{P}\p{S}]" replacement=" "/>
+      <tokenizer class="solr.WhitespaceTokenizerFactory" rule="java" maxTokenLen="255"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+    <!-- wildcard, prefix and regexp terms: without the char filter, which would remove their operators -->
+    <analyzer type="multiterm">
+      <tokenizer class="solr.KeywordTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <field name="Timestamp" type="pdate" indexed="true" stored="false" useDocValuesAsStored="true"/>
+  <field name="TraceId" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="ServiceName" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="SeverityText" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="SeverityNumber" type="pint" indexed="true" stored="true"/>
+  <field name="Body" type="body" indexed="true" stored="true"/>
+  <field name="ScopeName" type="string" indexed="false" stored="true" docValues="true"/>
+  <dynamicField name="*" type="string" indexed="false" stored="true" docValues="false"/>
+</schema>

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${SOLR_PORT:=8983}"
+curl -fsS "http://127.0.0.1:${SOLR_PORT}/solr/otel_logs/query?q=*:*&rows=0" >/dev/null 2>&1

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Ingest the parquet corpus into the core otel_logs.
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${SOLR_PORT:=8983}"
+: "${SEARCHBENCH_DATA_DIR:?SEARCHBENCH_DATA_DIR must be set to a directory containing part_*.parquet}"
+"${SEARCHBENCH_PYTHON:-python3}" ./load.py "http://127.0.0.1:${SOLR_PORT}/solr" "$SEARCHBENCH_DATA_DIR"/part_*.parquet
