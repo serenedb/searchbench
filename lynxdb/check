@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./server.sh
+
+server_pid >/dev/null
+curl -fsS --max-time 3 -H 'Content-Type: application/sql' --data 'SELECT 1 AS ok' \
+    "http://127.0.0.1:${LX_PORT:-3100}/api/v1/sql" | jq -e '.data.events[0].ok == 1' >/dev/null

@@ -1,0 +1,6 @@
+# Keep every partition: the corpus is from 2025, older than the default 7d.
+retention: 0s
+
+query:
+  sync_timeout: 1h
+  result_cache_bytes: 0

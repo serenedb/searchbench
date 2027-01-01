@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./server.sh
+
+if pid=$(server_pid); then
+    kill "$pid"
+    for _ in {1..1500}; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.2
+    done
+    if server_pid >/dev/null; then
+        echo "LynxDB did not stop within 300s" >&2
+        exit 1
+    fi
+fi
+rm -f server.pid

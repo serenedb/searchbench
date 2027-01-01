@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# The shared driver enforces the cold and warm timeouts.
+set -euo pipefail
+
+limit=50000
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+meta=$(curl -sS -o "$out" -w '%{http_code} %{time_total}' \
+    -H 'Content-Type: application/sql' --data-binary @- \
+    "http://127.0.0.1:${LX_PORT:-3100}/api/v1/sql?limit=$limit")
+
+# HTTP 202 only acknowledges an asynchronous job.
+if [[ ${meta%% *} != 200 ]]; then
+    echo "HTTP ${meta%% *}: $(head -c 2000 "$out")" >&2
+    exit 1
+fi
+
+rows=$(jq -er --argjson limit "$limit" '.data | (.rows // .events) as $rows
+    | if .has_more != false or ($rows | type) != "array" or ($rows | length) >= $limit
+      then error("incomplete SQL result") else ($rows | length) end' "$out")
+
+# Print scalar counts as numbers and one JSON object per grouped row or event.
+jq -c '.data |
+    if .type == "aggregate" then
+        if (.columns | length) == 1 then .rows[][0]
+        else .columns as $keys | .rows[] | [$keys, .] | transpose | map({(.[0]): .[1]}) | add
+        end
+    else .events[] end' "$out"
+printf 'SEARCHBENCH_ROWS=%s\n%s\n' "$rows" "${meta##* }" >&2
