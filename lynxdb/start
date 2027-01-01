@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./server.sh
+
+if ! server_pid >/dev/null; then
+    # The driver starts the server before downloading the Parquet files.
+    mkdir -p "${SEARCHBENCH_DATA_DIR:?set SEARCHBENCH_DATA_DIR}"
+    root=$(cd "$SEARCHBENCH_DATA_DIR" && pwd -P)
+    [[ "$root" != *,* ]] || { echo "commas in load paths are unsupported" >&2; exit 1; }
+    export LYNXDB_INGEST_LOAD_ALLOWED_LOCAL_PATHS="$root"
+    nohup "$PWD/lynxdb" server --config lynxdb.yaml --data-dir "$PWD/lynxdb-data" \
+        --addr "127.0.0.1:${LX_PORT:-3100}" </dev/null >>server.log 2>&1 &
+    echo $! > server.pid
+    # Let nohup exec the server before checking its process name.
+    sleep 0.1
+fi
+
+for _ in {1..600}; do
+    ./check >/dev/null 2>&1 && exit 0
+    server_pid >/dev/null || break
+    sleep 0.5
+done
+tail -n 20 server.log >&2
+exit 1

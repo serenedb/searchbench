@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url="http://127.0.0.1:${LX_PORT:-3100}"
+root=$(cd "${SEARCHBENCH_DATA_DIR:?set SEARCHBENCH_DATA_DIR}" && pwd -P)
+dataset=${SEARCHBENCH_DATASET:-otel_logs_1b}
+scale=${dataset#otel_logs_}
+case "$scale" in
+    *k) expected="${scale%k}000" ;;
+    *m) expected="${scale%m}000000" ;;
+    *b) expected="${scale%b}000000000" ;;
+    *) echo "unknown dataset: $dataset" >&2; exit 1 ;;
+esac
+
+curl -fsS -X PUT -H 'Content-Type: application/json' --data '{"sort_key":["ServiceName"]}' \
+    "$url/api/v1/indexes/otel_logs" >/dev/null
+./lynxdb load --server "$url" --format parquet --index otel_logs --follow --cancel-on-exit \
+    "$root/part_*.parquet"
+
+held=$(echo 'SELECT count(*) FROM otel_logs' | ./query)
+echo "otel_logs holds $held rows, expected $expected"
+[[ "$held" == "$expected" ]]
+echo "$dataset" > lynxdb-data/dataset

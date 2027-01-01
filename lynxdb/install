@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+for tool in curl jq ps; do
+    command -v "$tool" >/dev/null || { echo "missing $tool" >&2; exit 1; }
+done
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+if [[ -n "${LX_BINARY:-}" ]]; then
+    cp "$LX_BINARY" "$tmp/lynxdb"
+else
+    version=27.1.1.16
+    case "$(uname -m)" in
+        x86_64) arch=amd64 ;;
+        aarch64|arm64) arch=arm64 ;;
+        *) echo "set LX_BINARY for $(uname -m)" >&2; exit 1 ;;
+    esac
+    name="lynxdb-$version-$(uname -s | tr '[:upper:]' '[:lower:]')-$arch"
+    url="https://dl.lynxdb.org/dist/v${version}-stable"
+    (
+        cd "$tmp"
+        curl -fsSL "$url/$name.tar.gz" -o "$name.tar.gz"
+        curl -fsSL "$url/SHA256SUMS" | awk -v file="$name.tar.gz" '$2 == file' | sha256sum -c -
+        tar -xzf "$name.tar.gz" --strip-components=1 "$name/lynxdb"
+    )
+fi
+"$tmp/lynxdb" version --short
+./stop
+mv "$tmp/lynxdb" ./lynxdb
+rm -rf ./lynxdb-data
